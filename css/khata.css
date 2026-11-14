@@ -35,6 +35,9 @@
     --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
 }
 
+/* Pull-to-refresh band: page ko upar se neeche kheenchne par refresh na ho. */
+html, body { overscroll-behavior: none; }
+
 * {
     margin: 0;
     padding: 0;
@@ -651,6 +654,10 @@ body.dark-mode .send-result-row { background: #1e1e1e; }
 .invoice-totals { font-size: 14px; border-top: 2px solid var(--primary); padding-top: 10px; }
 .invoice-totals .trow { display: flex; justify-content: space-between; padding: 3px 0; }
 .invoice-totals .due { font-weight: 700; font-size: 16px; color: #C62828; }
+.invoice-qr { text-align: center; margin: 16px 0 4px; padding-top: 14px; border-top: 1px dashed var(--border); }
+.invoice-qr img { width: 130px; height: 130px; object-fit: contain; }
+.invoice-qr .qr-caption { font-size: 13px; font-weight: 700; margin-top: 6px; }
+.invoice-qr .qr-note { font-size: 11px; color: var(--gray); }
 .invoice-foot { margin-top: 14px; font-size: 11px; color: var(--gray); text-align: center; border-top: 1px dashed var(--border); padding-top: 10px; }
 .invoice-actions {
     position: sticky; bottom: 0; max-width: 640px; margin: 12px auto 0;

@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>ग्राहक खाता - OK Mart Khata</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/khata.css">
@@ -621,6 +621,11 @@
         <div class="invoice-meta" id="invoiceMeta"></div>
         <div id="invoiceBody"></div>
         <div class="invoice-totals" id="invoiceTotals"></div>
+        <div class="invoice-qr" id="invoiceQr" style="display:none">
+            <img id="invoiceQrImg" src="" alt="Payment QR" crossorigin="anonymous">
+            <div class="qr-caption">Scan karke payment karein</div>
+            <div class="qr-note">UPI QR — OK Mart</div>
+        </div>
         <div class="invoice-foot">यह एक कंप्यूटर जनरेटेड स्टेटमेंट है। हस्ताक्षर की आवश्यकता नहीं है।<br>OK Mart Khata System — धन्यवाद!</div>
     </div>
     <div class="invoice-actions">
@@ -644,6 +649,7 @@
     let allTransactions = [];
     let startDate = '';
     let endDate = '';
+    let paymentQrUrl = '';
     
     // Get customer ID from URL
     const urlParams = new URLSearchParams(window.location.search);
@@ -663,6 +669,7 @@
         
         await loadCustomerData();
         await loadTransactions();
+        await loadPaymentQr();
     });
     
     // Load Customer Data
@@ -1039,7 +1046,16 @@
         return `OKMart-Invoice-${safe}-${d}.pdf`;
     }
     function invoicePdfOptions() {
-        return { margin: 10, filename: invoiceFileName(), image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+        return { margin: 10, filename: invoiceFileName(), image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+    }
+    // Load Payment QR URL from settings (Settings -> QR Code URL / Payment QR)
+    async function loadPaymentQr() {
+        try {
+            const settingsSnap = await getDoc(doc(db, 'settings', 'store_settings'));
+            if (settingsSnap.exists()) {
+                paymentQrUrl = settingsSnap.data().qrUrl || '';
+            }
+        } catch (e) { console.log('QR load failed', e); }
     }
     function buildInvoice() {
         // Chronological (oldest first) with a running balance
@@ -1068,6 +1084,16 @@
             <div class="trow"><span>कुल उधार (क्रेडिट):</span><span>₹${totalCredit.toLocaleString()}</span></div>
             <div class="trow"><span>कुल प्राप्त (पेमेंट):</span><span>₹${totalPayment.toLocaleString()}</span></div>
             <div class="trow due"><span>शेष बकाया:</span><span>₹${balance.toLocaleString()}</span></div>`;
+        // Payment QR — Settings wali QR image har invoice pe (PDF se scan ho sake)
+        const qrBlock = document.getElementById('invoiceQr');
+        if (paymentQrUrl) {
+            const qrImg = document.getElementById('invoiceQrImg');
+            qrImg.onerror = function () { qrBlock.style.display = 'none'; };
+            qrImg.src = paymentQrUrl;
+            qrBlock.style.display = 'block';
+        } else {
+            qrBlock.style.display = 'none';
+        }
     }
     function openInvoice() {
         buildInvoice();

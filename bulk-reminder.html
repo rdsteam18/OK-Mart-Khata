@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>बल्क रिमाइंडर - OK Mart Khata</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/khata.css">
@@ -450,6 +450,7 @@
     let selectedCustomers = new Set();
     let currentMessageType = 'friendly';
     let storeName = 'OK Mart';
+    let paymentQrUrl = '';
     
     const toastMessage = document.getElementById('toastMessage');
     
@@ -477,6 +478,7 @@
             if (settingsSnap.exists()) {
                 const data = settingsSnap.data();
                 storeName = data.storeName || 'OK Mart';
+                paymentQrUrl = data.qrUrl || '';
                 if (data.primaryColor) {
                     document.documentElement.style.setProperty('--primary', data.primaryColor);
                 }
@@ -628,6 +630,17 @@
         }
     }
     
+    // Payment QR link notice ke saath jaye. wa.me se image file attach nahi hoti,
+    // isliye QR image ki link jaati hai — WhatsApp uska preview dikhata hai,
+    // customer tap karke QR dekh/scan kar sakta hai.
+    function withPaymentQr(message) {
+        if (!paymentQrUrl) return message;
+        return message + `
+
+💳 Payment ke liye QR scan karein:
+${paymentQrUrl}`;
+    }
+
     // Update message preview
     function updateMessagePreview() {
         if (currentFilteredCustomers.length === 0) {
@@ -636,7 +649,7 @@
         }
         
         const sampleCustomer = currentFilteredCustomers[0];
-        const message = getMessage(sampleCustomer, currentMessageType);
+        const message = withPaymentQr(getMessage(sampleCustomer, currentMessageType));
         document.getElementById('messagePreview').innerHTML = message.replace(/\n/g, '<br>');
     }
     
@@ -677,7 +690,7 @@
             let logMessage = '';
 
             if (phone && phone.length >= 10) {
-                const message = getMessage(customer, currentMessageType);
+                const message = withPaymentQr(getMessage(customer, currentMessageType));
                 logMessage = message;
                 const encodedMessage = encodeURIComponent(message);
                 const whatsappUrl = `https://wa.me/${phone}?text=${encodedMessage}`;
