@@ -14,7 +14,11 @@ var OKMART_PAY_PAGE = 'https://rdsteam18.github.io/OK-Mart-Khata/pay-qr.html';
 // (plain static-style QR, no pre-filled amount).
 function buildUpiPayLink(amount, note) {
     var am = Math.round(Number(amount) || 0);
-    var q = 'pa=' + encodeURIComponent(OKMART_UPI_ID)
+    // NOTE: pa carries the VPA with a RAW '@' (no encodeURIComponent).
+    // encodeURIComponent turns '@' into '%40' — FamPay decodes it, but
+    // BHIM UPI shows it literally as '8530986425%40upi' and cannot pay.
+    // NPCI's UPI deep-link spec uses pa=<vpa> with the '@' unencoded.
+    var q = 'pa=' + OKMART_UPI_ID
         + '&pn=' + encodeURIComponent(OKMART_UPI_NAME)
         + '&cu=INR';
     if (am > 0) q += '&am=' + am;
