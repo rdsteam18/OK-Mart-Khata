@@ -33,10 +33,25 @@ function renderUpiQr(el, amount, note) {
         width: 180, height: 180,
         correctLevel: QRCode.CorrectLevel.M
     });
-    // qrcodejs draws both a canvas and an <img> (same QR as data URL) —
-    // keep only the image so the layout stays one clean 180px square.
+    // qrcodejs paints the QR on a <canvas> SYNCHRONOUSLY, but its <img>
+    // copy is made ASYNC (a data-URI support test runs first) — and on
+    // some phones that step never finishes, so the QR stayed blank both
+    // on screen and in the PDF. Fix: copy the canvas into the <img>
+    // ourselves, right now, so the image exists the instant this returns.
+    // If the copy fails, leave the canvas visible — the QR must never
+    // be blank.
     var c = el.querySelector('canvas');
-    if (c) c.style.display = 'none';
+    var img = el.querySelector('img');
+    try {
+        if (c && img) {
+            img.src = c.toDataURL('image/png');
+            img.style.display = 'block';
+            c.style.display = 'none';
+        }
+    } catch (e) {
+        if (c) c.style.display = '';
+        if (img) img.style.display = 'none';
+    }
     return true;
 }
 
