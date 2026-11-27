@@ -439,6 +439,8 @@
 
 <div id="toastMessage" class="toast-message"></div>
 
+<!-- UPI helpers: dynamic pay-page links for reminders (js/upi-qr.js) -->
+<script src="js/upi-qr.js"></script>
 <script type="module">
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import { collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
@@ -631,9 +633,17 @@
     }
     
     // Payment QR link notice ke saath jaye. wa.me se image file attach nahi hoti,
-    // isliye QR image ki link jaati hai — WhatsApp uska preview dikhata hai,
-    // customer tap karke QR dekh/scan kar sakta hai.
-    function withPaymentQr(message) {
+    // isliye payment page ki link jaati hai — customer tap karke QR dekhta hai
+    // aur UPI app button se exact bakaaya pay kar sakta hai (amount bhara hua).
+    // Bakaaya 0/unknown ho to purani static QR image link (fallback).
+    function withPaymentQr(message, customer) {
+        var due = customer ? Math.round(Number(customer.due) || 0) : 0;
+        if (due > 0 && typeof upiPayPageUrl === 'function') {
+            return message + `
+
+💳 ₹${due.toLocaleString()} payment ke liye yahan tap karein (QR + UPI app):
+${upiPayPageUrl(due, 'OK Mart Khata')}`;
+        }
         if (!paymentQrUrl) return message;
         return message + `
 
@@ -649,7 +659,7 @@ ${paymentQrUrl}`;
         }
         
         const sampleCustomer = currentFilteredCustomers[0];
-        const message = withPaymentQr(getMessage(sampleCustomer, currentMessageType));
+        const message = withPaymentQr(getMessage(sampleCustomer, currentMessageType), sampleCustomer);
         document.getElementById('messagePreview').innerHTML = message.replace(/\n/g, '<br>');
     }
     
@@ -690,7 +700,7 @@ ${paymentQrUrl}`;
             let logMessage = '';
 
             if (phone && phone.length >= 10) {
-                const message = withPaymentQr(getMessage(customer, currentMessageType));
+                const message = withPaymentQr(getMessage(customer, currentMessageType), customer);
                 logMessage = message;
                 const encodedMessage = encodeURIComponent(message);
                 const whatsappUrl = `https://wa.me/${phone}?text=${encodedMessage}`;

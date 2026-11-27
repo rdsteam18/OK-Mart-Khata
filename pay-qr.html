@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OK Mart — UPI Payment</title>
+<!-- Dynamic UPI pay page: ?am=<amount>&tn=<note>
+     Shows a QR carrying the exact amount, so scanning it opens the payer's
+     UPI app with the amount already filled in. No amount (?am missing/0)
+     falls back to the static primary QR. Used by Khata WhatsApp reminders. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/upi-qr.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f4f3f2; color: #222; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.08); max-width: 420px; width: 100%; padding: 28px 24px; text-align: center; }
+  .logo { width: 72px; height: 72px; object-fit: contain; margin-bottom: 8px; }
+  h1 { font-size: 1.4rem; color: #006d37; }
+  .sub { color: #555; font-size: .95rem; margin: 4px 0 18px; }
+  .amount { font-size: 2.2rem; font-weight: 800; color: #111; margin-bottom: 4px; }
+  .amount-label { color: #6b7280; font-size: .9rem; margin-bottom: 16px; }
+  #qrBox { display: flex; justify-content: center; margin: 8px 0 12px; min-height: 180px; }
+  #qrBox img, #qrBox canvas { width: 200px !important; height: 200px !important; }
+  #staticQr { width: 200px; height: 200px; object-fit: contain; display: none; }
+  .pay-btn { display: block; background: #006d37; color: #fff; font-weight: 700; font-size: 1.05rem; text-decoration: none; padding: 14px; border-radius: 10px; margin: 14px 0 10px; }
+  .pay-btn:active { background: #004d29; }
+  .note { font-size: .85rem; color: #6b7280; line-height: 1.5; }
+  .foot { margin-top: 18px; font-size: .8rem; color: #9ca3af; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="assets/images/okmart-logo.png" alt="OK Mart" onerror="this.style.display='none'">
+    <h1>OK Mart</h1>
+    <div class="sub">UPI Payment</div>
+    <div class="amount" id="payAmount"></div>
+    <div class="amount-label" id="payAmountLabel"></div>
+    <div id="qrBox"></div>
+    <img id="staticQr" src="assets/images/okmart-payment-qr.jpg" alt="OK Mart UPI QR">
+    <a class="pay-btn" id="payBtn" href="#">📱 UPI app me pay karein</a>
+    <div class="note" id="payNote">QR scan karein ya upar wale button se apni UPI app kholein — amount khud bhara hua aayega, type karne ki zaroorat nahi.</div>
+  </div>
+  <div class="foot">OK Mart Khata System</div>
+<script>
+(function () {
+    var params = new URLSearchParams(window.location.search);
+    var amount = Math.round(Number(params.get('am')) || 0);
+    var note = params.get('tn') || 'OK Mart Khata';
+    var amtEl = document.getElementById('payAmount');
+    var lblEl = document.getElementById('payAmountLabel');
+    var btn = document.getElementById('payBtn');
+    var qrBox = document.getElementById('qrBox');
+    var staticQr = document.getElementById('staticQr');
+    if (amount > 0) {
+        amtEl.textContent = '₹' + amount.toLocaleString('en-IN');
+        lblEl.textContent = 'Payment amount';
+        btn.href = buildUpiPayLink(amount, note);
+        if (!renderUpiQr(qrBox, amount, note)) {
+            // QR library failed to load — static QR + pay button still work.
+            qrBox.style.display = 'none';
+            staticQr.style.display = 'block';
+            document.getElementById('payNote').textContent = 'QR load nahi hua — upar wale button se UPI app kholein, amount bhara hua aayega. Ya neeche wali QR image scan karein (amount khud bharna hoga).';
+        }
+    } else {
+        amtEl.textContent = 'OK Mart';
+        lblEl.textContent = 'Scan karke payment karein';
+        qrBox.style.display = 'none';
+        staticQr.style.display = 'block';
+        btn.style.display = 'none';
+        document.getElementById('payNote').textContent = 'Is QR me amount nahi hai — scan karne ke baad amount khud bharna hoga.';
+    }
+})();
+</script>
+</body>
+</html>

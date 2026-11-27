@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="css/khata.css">
     <!-- html2pdf.js: real PDF download / share for the invoice (CDN) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- qrcodejs + UPI helpers: dynamic-amount QR on the invoice (CDN + js/upi-qr.js) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="js/upi-qr.js"></script>
     <style>
 
         
@@ -622,8 +625,9 @@
         <div id="invoiceBody"></div>
         <div class="invoice-totals" id="invoiceTotals"></div>
         <div class="invoice-qr" id="invoiceQr" style="display:none">
+            <div id="invoiceQrDynamic"></div>
             <img id="invoiceQrImg" src="" alt="Payment QR" crossorigin="anonymous">
-            <div class="qr-caption">Scan karke payment karein</div>
+            <div class="qr-caption" id="invoiceQrCaption">Scan karke payment karein</div>
             <div class="qr-note">UPI QR — OK Mart</div>
         </div>
         <div class="invoice-foot">यह एक कंप्यूटर जनरेटेड स्टेटमेंट है। हस्ताक्षर की आवश्यकता नहीं है।<br>OK Mart Khata System — धन्यवाद!</div>
@@ -1084,13 +1088,23 @@
             <div class="trow"><span>कुल उधार (क्रेडिट):</span><span>₹${totalCredit.toLocaleString()}</span></div>
             <div class="trow"><span>कुल प्राप्त (पेमेंट):</span><span>₹${totalPayment.toLocaleString()}</span></div>
             <div class="trow due"><span>शेष बकाया:</span><span>₹${balance.toLocaleString()}</span></div>`;
-        // Payment QR — Settings wali QR image har invoice pe (PDF se scan ho sake)
+        // Payment QR — bakaaya > 0 ho to DYNAMIC QR (amount UPI link me bhara
+        // hua aata hai, scan karte hi wahi amount dikhega); warna Settings
+        // wali static QR image. Dono hi PDF me print hote hain.
         const qrBlock = document.getElementById('invoiceQr');
-        if (paymentQrUrl) {
-            const qrImg = document.getElementById('invoiceQrImg');
+        const qrImg = document.getElementById('invoiceQrImg');
+        const qrDyn = document.getElementById('invoiceQrDynamic');
+        const qrCaption = document.getElementById('invoiceQrCaption');
+        qrBlock.style.display = 'block';
+        if (balance > 0 && typeof renderUpiQr === 'function' && renderUpiQr(qrDyn, balance, 'OK Mart Khata')) {
+            qrImg.style.display = 'none';
+            qrCaption.textContent = '₹' + balance.toLocaleString() + ' — scan karke payment karein';
+        } else if (paymentQrUrl) {
+            qrDyn.innerHTML = '';
             qrImg.onerror = function () { qrBlock.style.display = 'none'; };
+            qrImg.style.display = '';
             qrImg.src = paymentQrUrl;
-            qrBlock.style.display = 'block';
+            qrCaption.textContent = 'Scan karke payment karein';
         } else {
             qrBlock.style.display = 'none';
         }
