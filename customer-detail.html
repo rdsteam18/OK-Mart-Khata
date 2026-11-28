@@ -458,7 +458,7 @@
             body.printing-invoice * { visibility: hidden; }
             body.printing-invoice #invoiceModal, body.printing-invoice #invoiceModal * { visibility: visible; }
             body.printing-invoice #invoiceModal { position: absolute; inset: 0; background: #fff; padding: 0; overflow: visible; display: block; }
-            body.printing-invoice .invoice-actions { display: none; }
+            body.printing-invoice .invoice-actions, body.printing-invoice .invoice-pay-btn { display: none; }
             body.printing-invoice .invoice-sheet { box-shadow: none; max-width: 100%; margin: 0; }
         }
     </style>
@@ -629,6 +629,8 @@
             <img id="invoiceQrImg" src="" alt="Payment QR" crossorigin="anonymous">
             <div class="qr-caption" id="invoiceQrCaption">Scan karke payment karein</div>
             <div class="qr-note">UPI QR — OK Mart</div>
+            <a id="invoicePayBtn" class="btn btn-primary invoice-pay-btn" data-html2canvas-ignore="true" style="display:none">📱 UPI app me pay karein</a>
+        </div>
         </div>
         <div class="invoice-foot">यह एक कंप्यूटर जनरेटेड स्टेटमेंट है। हस्ताक्षर की आवश्यकता नहीं है।<br>OK Mart Khata System — धन्यवाद!</div>
     </div>
@@ -1095,18 +1097,28 @@
         const qrImg = document.getElementById('invoiceQrImg');
         const qrDyn = document.getElementById('invoiceQrDynamic');
         const qrCaption = document.getElementById('invoiceQrCaption');
+        const payBtn = document.getElementById('invoicePayBtn');
         qrBlock.style.display = 'block';
         if (balance > 0 && typeof renderUpiQr === 'function' && renderUpiQr(qrDyn, balance, 'OK Mart Khata')) {
             qrImg.style.display = 'none';
             qrCaption.textContent = '₹' + balance.toLocaleString() + ' — scan karke payment karein';
+            // Tap-to-pay button: seedha UPI app khole, amount pehle se bhara hua
+            if (typeof buildUpiPayLink === 'function') {
+                payBtn.href = buildUpiPayLink(balance, 'OK Mart Khata');
+                payBtn.style.display = '';
+            } else {
+                payBtn.style.display = 'none';
+            }
         } else if (paymentQrUrl) {
             qrDyn.innerHTML = '';
             qrImg.onerror = function () { qrBlock.style.display = 'none'; };
             qrImg.style.display = '';
             qrImg.src = paymentQrUrl;
             qrCaption.textContent = 'Scan karke payment karein';
+            payBtn.style.display = 'none';
         } else {
             qrBlock.style.display = 'none';
+            payBtn.style.display = 'none';
         }
     }
     function openInvoice() {

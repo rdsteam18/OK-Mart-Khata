@@ -659,6 +659,7 @@ body.dark-mode .send-result-row { background: #1e1e1e; }
 .invoice-qr #invoiceQrDynamic canvas, .invoice-qr #invoiceQrDynamic img { width: 130px; height: 130px; }
 .invoice-qr #invoiceQrDynamic:empty { display: none; }
 .invoice-qr .qr-caption { font-size: 13px; font-weight: 700; margin-top: 6px; }
+.invoice-qr .invoice-pay-btn { margin-top: 12px; text-decoration: none; }
 .invoice-qr .qr-note { font-size: 11px; color: var(--gray); }
 .invoice-foot { margin-top: 14px; font-size: 11px; color: var(--gray); text-align: center; border-top: 1px dashed var(--border); padding-top: 10px; }
 .invoice-actions {
