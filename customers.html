@@ -396,27 +396,27 @@
 <!-- Bottom Navigation -->
 <div class="mobile-bottom-nav">
     <div class="nav-item" data-page="dashboard">
-        <span>🏠</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
         <span class="nav-label">डैशबोर्ड</span>
     </div>
     <div class="nav-item active" data-page="customers">
-        <span>👥</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <span class="nav-label">ग्राहक</span>
     </div>
     <div class="nav-item" data-page="add" id="fabNavBtn">
-        <span>➕</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
         <span class="nav-label">एड</span>
     </div>
     <div class="nav-item" data-page="reports">
-        <span>📊</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>
         <span class="nav-label">रिपोर्ट</span>
     </div>
     <div class="nav-item" data-page="logout" id="logoutBtn">
-        <span>🚪</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
         <span class="nav-label">लॉगआउट</span>
     </div>
     <div class="nav-item" data-page="collect">
-        <span>💰</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>
         <span class="nav-label">Payment Lo</span>
     </div>
 </div>
@@ -425,13 +425,13 @@
 <div class="header">
     <button class="back-btn" id="backBtn">←</button>
     <h1>ग्राहक सूची</h1>
-    <button class="add-customer-btn" id="addCustomerBtn">➕</button>
+    <button class="add-customer-btn" id="addCustomerBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 </div>
 
 <!-- Search & Filter -->
 <div class="search-section">
     <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="🔍 नाम या फोन नंबर से खोजें..." autocomplete="off">
+        <input type="text" id="searchInput" placeholder="नाम या फोन नंबर से खोजें..." autocomplete="off">
     </div>
     <div class="filter-row" id="filterRow">
         <button class="filter-btn active" data-filter="all">सभी</button>
@@ -468,7 +468,7 @@
     <div class="sheet-content">
         <div class="sheet-handle"></div>
         <div class="sheet-body">
-            <h3 id="sheetTitle">➕ नया ग्राहक</h3>
+            <h3 id="sheetTitle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> नया ग्राहक</h3>
             <input type="hidden" id="editCustomerId">
             <div class="form-group">
                 <label>नाम *</label>
@@ -493,8 +493,8 @@
                     </select>
                 </div>
             </div>
-            <button class="btn-primary" id="saveCustomerBtn">✅ ग्राहक सेव करें</button>
-            <button class="btn-primary btn-danger" id="deleteCustomerBtn" style="display:none; margin-top:8px;">🗑️ डिलीट करें</button>
+            <button class="btn-primary" id="saveCustomerBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ग्राहक सेव करें</button>
+            <button class="btn-primary btn-danger" id="deleteCustomerBtn" style="display:none; margin-top:8px;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> डिलीट करें</button>
         </div>
     </div>
 </div>
@@ -554,7 +554,7 @@
             updateStats();
         } catch (error) {
             console.error("Error loading customers:", error);
-            document.getElementById('customerList').innerHTML = '<div class="empty-state">❌ लोड करने में एरर</div>';
+            document.getElementById('customerList').innerHTML = '<div class="empty-state"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> लोड करने में एरर</div>';
         }
     }
     
@@ -585,7 +585,7 @@
         const container = document.getElementById('customerList');
         
         if (filtered.length === 0) {
-            container.innerHTML = '<div class="empty-state">📭 कोई ग्राहक नहीं</div>';
+            container.innerHTML = '<div class="empty-state"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> कोई ग्राहक नहीं</div>';
             return;
         }
         
@@ -595,10 +595,10 @@
             
             // Rank badge
             let rankBadge = '';
-            if (customer.tag === 'vip') rankBadge = '<span class="rank-badge gold">⭐ VIP</span>';
-            else if (customer.totalAdded > 20000) rankBadge = '<span class="rank-badge gold">🏆 Gold</span>';
-            else if (customer.totalAdded > 10000) rankBadge = '<span class="rank-badge silver">🥈 Silver</span>';
-            else if (customer.totalAdded > 5000) rankBadge = '<span class="rank-badge bronze">🥉 Bronze</span>';
+            if (customer.tag === 'vip') rankBadge = '<span class="rank-badge gold"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> VIP</span>';
+            else if (customer.totalAdded > 20000) rankBadge = '<span class="rank-badge gold"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Gold</span>';
+            else if (customer.totalAdded > 10000) rankBadge = '<span class="rank-badge silver"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9.5 6 3h4l2 4 2-4h4l-2.5 6.5"/><circle cx="12" cy="15" r="5"/><path d="M12 13v4"/><path d="M10 15h4"/></svg> Silver</span>';
+            else if (customer.totalAdded > 5000) rankBadge = '<span class="rank-badge bronze"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9.5 6 3h4l2 4 2-4h4l-2.5 6.5"/><circle cx="12" cy="15" r="5"/><path d="M12 13v4"/><path d="M10 15h4"/></svg> Bronze</span>';
             
             return `
                 <div class="customer-card" data-id="${escapeHtml(customer.id)}">
@@ -607,14 +607,14 @@
                             ${escapeHtml(customer.name)}
                             ${rankBadge}
                         </div>
-                        <div class="customer-phone">📞 ${escapeHtml(customer.phone)}</div>
+                        <div class="customer-phone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${escapeHtml(customer.phone)}</div>
                         <div class="customer-meta">
-                            <span>➕ ₹${customer.totalAdded.toLocaleString()}</span>
-                            <span>✅ ₹${customer.totalPaid.toLocaleString()}</span>
+                            <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> ₹${customer.totalAdded.toLocaleString()}</span>
+                            <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ₹${customer.totalPaid.toLocaleString()}</span>
                         </div>
                         <div class="action-buttons">
-                            <button class="action-btn edit-btn" data-id="${escapeHtml(customer.id)}" data-name="${escapeHtml(customer.name)}" data-phone="${escapeHtml(customer.phone)}" data-address="${escapeHtml(customer.address)}" data-tag="${escapeHtml(customer.tag)}">✏️</button>
-                            <button class="action-btn" onclick="event.stopPropagation(); window.location.href='customer-detail.html?id=${customer.id}'">📋</button>
+                            <button class="action-btn edit-btn" data-id="${escapeHtml(customer.id)}" data-name="${escapeHtml(customer.name)}" data-phone="${escapeHtml(customer.phone)}" data-address="${escapeHtml(customer.address)}" data-tag="${escapeHtml(customer.tag)}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                            <button class="action-btn" onclick="event.stopPropagation(); window.location.href='customer-detail.html?id=${customer.id}'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></button>
                         </div>
                     </div>
                     <div class="customer-due">
@@ -669,7 +669,7 @@
     
     // Open Add Sheet
     function openAddSheet() {
-        document.getElementById('sheetTitle').innerText = '➕ नया ग्राहक';
+        document.getElementById('sheetTitle').innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> नया ग्राहक';
         document.getElementById('editCustomerId').value = '';
         document.getElementById('customerName').value = '';
         document.getElementById('customerPhone').value = '';
@@ -681,7 +681,7 @@
     
     // Open Edit Sheet
     function openEditSheet(id, name, phone, address, tag) {
-        document.getElementById('sheetTitle').innerText = '✏️ ग्राहक संपादित करें';
+        document.getElementById('sheetTitle').innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> ग्राहक संपादित करें';
         document.getElementById('editCustomerId').value = id;
         document.getElementById('customerName').value = name;
         document.getElementById('customerPhone').value = phone;
@@ -713,7 +713,7 @@
                     tag: tag,
                     updatedAt: new Date()
                 });
-                alert('✅ ग्राहक अपडेट हो गया');
+                alert('ग्राहक अपडेट हो गया');
             } else {
                 // Add new
                 await addDoc(collection(db, 'customers'), {
@@ -727,13 +727,13 @@
                     createdAt: serverTimestamp(),
                     status: 'active'
                 });
-                alert('✅ नया ग्राहक जुड़ गया');
+                alert('नया ग्राहक जुड़ गया');
             }
             closeSheet();
             loadCustomers();
         } catch (error) {
             console.error("Save error:", error);
-            alert('❌ एरर: ' + error.message);
+            alert('एरर:' + error.message);
         }
     }
     
@@ -745,12 +745,12 @@
         if (confirm('क्या आप इस ग्राहक को डिलीट करना चाहते हैं? (खाता हट जाएगा)')) {
             try {
                 await deleteDoc(doc(db, 'customers', id));
-                alert('✅ ग्राहक डिलीट हो गया');
+                alert('ग्राहक डिलीट हो गया');
                 closeSheet();
                 loadCustomers();
             } catch (error) {
                 console.error("Delete error:", error);
-                alert('❌ एरर: ' + error.message);
+                alert('एरर:' + error.message);
             }
         }
     }

@@ -679,3 +679,9 @@ body.dark-mode .send-result-row { background: #1e1e1e; }
 
 /* Inputs: 16px base stops iOS auto-zoom; class rules on pages still win */
 input, select, textarea { font-size: 16px; }
+
+/* Premium inline SVG icons (emoji-free UI) — scales with surrounding font size, inherits text colour */
+svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.18em; flex-shrink: 0; display: inline-block; }
+
+/* Numbered step badges (replaces keycap digit emoji) */
+.step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.85em; font-weight: 700; vertical-align: -0.3em; margin-right: 6px; }

@@ -339,27 +339,27 @@
 <!-- Bottom Navigation -->
 <div class="mobile-bottom-nav">
     <div class="nav-item" data-page="dashboard">
-        <span>🏠</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
         <span class="nav-label">डैशबोर्ड</span>
     </div>
     <div class="nav-item" data-page="customers">
-        <span>👥</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <span class="nav-label">ग्राहक</span>
     </div>
     <div class="nav-item" data-page="add">
-        <span>➕</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
         <span class="nav-label">एड</span>
     </div>
     <div class="nav-item" data-page="reports">
-        <span>📊</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>
         <span class="nav-label">रिपोर्ट</span>
     </div>
     <div class="nav-item active" data-page="bulk">
-        <span>📲</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
         <span class="nav-label">बल्क</span>
     </div>
     <div class="nav-item" data-page="collect">
-        <span>💰</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>
         <span class="nav-label">Payment Lo</span>
     </div>
 </div>
@@ -367,8 +367,8 @@
 <!-- Header -->
 <div class="header">
     <button class="back-btn" id="backBtn">←</button>
-    <h1>📲 बल्क रिमाइंडर</h1>
-    <button class="dark-mode-btn" id="darkModeBtn">🌙</button>
+    <h1><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> बल्क रिमाइंडर</h1>
+    <button class="dark-mode-btn" id="darkModeBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
 </div>
 
 <!-- Stats -->
@@ -389,7 +389,7 @@
 
 <!-- Filter Section -->
 <div class="filter-section">
-    <div class="filter-title">🎯 फ़िल्टर करें</div>
+    <div class="filter-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> फ़िल्टर करें</div>
     <div class="filter-row">
         <input type="number" id="minDue" class="filter-input" placeholder="न्यूनतम बकाया" value="0">
         <input type="number" id="maxDue" class="filter-input" placeholder="अधिकतम बकाया">
@@ -424,21 +424,21 @@
 
 <!-- Per-customer send results (honest status per customer) -->
 <div class="send-results" id="sendResults">
-    <h4>📋 नतीजा — हर ग्राहक का स्टेटस</h4>
+    <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> नतीजा — हर ग्राहक का स्टेटस</h4>
     <div id="sendResultsList"></div>
     <p style="font-size:12px;color:var(--gray);margin-top:8px">नोट: "WhatsApp खुला" का मतलब है चैट खुल गई — मैसेज तभी जाएगा जब आप WhatsApp में Send दबाएँगे।</p>
 </div>
 
 <!-- Message Preview -->
 <div class="message-preview">
-    <h4>✏️ मैसेज प्रीव्यू</h4>
+    <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> मैसेज प्रीव्यू</h4>
     <div class="message-type-buttons">
-        <button class="msg-type-btn active" data-type="friendly">😊 फ्रेंडली</button>
-        <button class="msg-type-btn" data-type="due">⚠️ बकाया</button>
-        <button class="msg-type-btn" data-type="urgent">🚨 अर्जेंट</button>
+        <button class="msg-type-btn active" data-type="friendly"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg> फ्रेंडली</button>
+        <button class="msg-type-btn" data-type="due"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> बकाया</button>
+        <button class="msg-type-btn" data-type="urgent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> अर्जेंट</button>
     </div>
     <div class="message-box" id="messagePreview"></div>
-    <button class="send-btn" id="sendBtn">📲 WhatsApp पर भेजें</button>
+    <button class="send-btn" id="sendBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> WhatsApp पर भेजें</button>
 </div>
 
 <div id="toastMessage" class="toast-message"></div>
@@ -520,7 +520,7 @@
             
         } catch (error) {
             console.error("Error loading customers:", error);
-            document.getElementById('customerList').innerHTML = '<div class="empty-state">❌ लोड करने में एरर</div>';
+            document.getElementById('customerList').innerHTML = '<div class="empty-state"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> लोड करने में एरर</div>';
         }
     }
     
@@ -554,7 +554,7 @@
         const container = document.getElementById('customerList');
         
         if (currentFilteredCustomers.length === 0) {
-            container.innerHTML = '<div class="empty-state">📭 कोई बकाया ग्राहक नहीं</div>';
+            container.innerHTML = '<div class="empty-state"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> कोई बकाया ग्राहक नहीं</div>';
             return;
         }
         
@@ -563,7 +563,7 @@
                 <input type="checkbox" class="customer-checkbox" data-id="${customer.id}" ${selectedCustomers.has(customer.id) ? 'checked' : ''}>
                 <div class="customer-info">
                     <div class="customer-name">${escapeHtml(customer.name)}</div>
-                    <div class="customer-phone">📞 ${escapeHtml(customer.phone)}</div>
+                    <div class="customer-phone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${escapeHtml(customer.phone)}</div>
                 </div>
                 <div class="customer-due">₹${customer.due.toLocaleString()}</div>
             </div>
@@ -680,7 +680,7 @@ ${paymentQrUrl}`;
 
         const selectedCustomerData = allCustomers.filter(c => selectedCustomers.has(c.id));
 
-        const confirmMsg = `📲 ${selectedCustomers.size} ग्राहकों के लिए WhatsApp खुलेगा (एक-एक करके)।\n\nहर ग्राहक के लिए WhatsApp में Send खुद दबाना होगा।\n\nक्या आप जारी रखना चाहते हैं?`;
+        const confirmMsg = `${selectedCustomers.size} ग्राहकों के लिए WhatsApp खुलेगा (एक-एक करके)।\n\nहर ग्राहक के लिए WhatsApp में Send खुद दबाना होगा।\n\nक्या आप जारी रखना चाहते हैं?`;
         if (!confirm(confirmMsg)) return;
 
         const progressContainer = document.getElementById('progressContainer');
@@ -741,7 +741,7 @@ ${paymentQrUrl}`;
             await new Promise(r => setTimeout(r, 500));
         }
 
-        progressText.innerText = `✅ पूरा हुआ! ${opened} WhatsApp खुले, ${blocked} ब्लॉक हुए, ${invalid} गलत नंबर — हर खुले चैट में Send खुद दबाएँ।`;
+        progressText.innerText = `पूरा हुआ! ${opened} WhatsApp खुले, ${blocked} ब्लॉक हुए, ${invalid} गलत नंबर — हर खुले चैट में Send खुद दबाएँ।`;
         sendBtn.disabled = false;
 
         showToast(`WhatsApp खुले: ${opened}, ब्लॉक: ${blocked}, गलत नंबर: ${invalid}`);
@@ -817,13 +817,13 @@ ${paymentQrUrl}`;
     const darkBtn = document.getElementById('darkModeBtn');
     if (localStorage.getItem('darkMode') === 'true') {
         document.body.classList.add('dark-mode');
-        darkBtn.innerText = '☀️';
+        darkBtn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
     }
     darkBtn?.addEventListener('click', () => {
         document.body.classList.toggle('dark-mode');
         const isDark = document.body.classList.contains('dark-mode');
         localStorage.setItem('darkMode', isDark);
-        darkBtn.innerText = isDark ? '☀️' : '🌙';
+        darkBtn.innerHTML = isDark ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     });
 </script>
 <script>

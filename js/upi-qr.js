@@ -13,8 +13,11 @@ var OKMART_UPI_NAME = 'Rajput Juliben Rakshsingh';
 var OKMART_PAY_PAGE = 'https://rdsteam18.github.io/OK-Mart-Khata/pay-qr.html';
 
 // upi://pay?pa=<vpa>&pn=<name>&am=<amount>&cu=INR[&tn=<note>]
-// Amount is rounded to whole rupees; am is omitted when amount is 0/unknown
-// (plain static-style QR, no pre-filled amount).
+// am is ALWAYS two-decimal ('20.00') — NPCI spec requires it, and BHIM +
+// Jar reject the whole intent as 'Invalid UPI ID' on a bare integer
+// (verified 2026-12-03: am=20 failed on BHIM/Jar, worked on PhonePe/
+// Amazon Pay). Amount is rounded to whole rupees; am is omitted when
+// amount is 0/unknown (plain static-style QR, no pre-filled amount).
 function buildUpiPayLink(amount, note) {
     var am = Math.round(Number(amount) || 0);
     // NOTE: pa carries the VPA with a RAW '@' (no encodeURIComponent).
@@ -24,7 +27,7 @@ function buildUpiPayLink(amount, note) {
     var q = 'pa=' + OKMART_UPI_ID
         + '&pn=' + encodeURIComponent(OKMART_UPI_NAME)
         + '&cu=INR';
-    if (am > 0) q += '&am=' + am;
+    if (am > 0) q += '&am=' + am.toFixed(2);
     if (note) q += '&tn=' + encodeURIComponent(note);
     return 'upi://pay?' + q;
 }
