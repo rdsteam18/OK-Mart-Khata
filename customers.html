@@ -415,6 +415,10 @@
         <span>🚪</span>
         <span class="nav-label">लॉगआउट</span>
     </div>
+    <div class="nav-item" data-page="collect">
+        <span>💰</span>
+        <span class="nav-label">Payment Lo</span>
+    </div>
 </div>
 
 <!-- Header -->
@@ -441,15 +445,15 @@
 <div class="stats-row">
     <div class="stat-badge">
         <div class="label">कुल ग्राहक</div>
-        <div class="value" id="totalCount">0</div>
+        <div class="value" id="totalCount">…</div>
     </div>
     <div class="stat-badge">
         <div class="label">बकाया</div>
-        <div class="value" id="dueCount">0</div>
+        <div class="value" id="dueCount">…</div>
     </div>
     <div class="stat-badge">
         <div class="label">कुल बकाया</div>
-        <div class="value" id="totalDueAmount">₹0</div>
+        <div class="value" id="totalDueAmount">…</div>
     </div>
 </div>
 
@@ -791,6 +795,7 @@
             const page = nav.dataset.page;
             if (page === 'dashboard') location.href = 'index.html';
             if (page === 'reports') location.href = 'reports.html';
+            if (page === 'collect') location.href = 'collect-payment.html';
         });
     });
     

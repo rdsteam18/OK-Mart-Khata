@@ -6,8 +6,8 @@
     <title>ग्राहक खाता - OK Mart Khata</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/khata.css">
-    <!-- html2pdf.js: real PDF download / share for the invoice (CDN) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- html2pdf.js: real PDF download / share for the invoice (bundled locally 2026-12-03 — CDN slow/blocked hone par bhi PDF kaam kare) -->
+    <script src="js/html2pdf.bundle.min.js"></script>
     <!-- qrcodejs + UPI helpers: dynamic-amount QR on the invoice (CDN + js/upi-qr.js) -->
     <script src="js/qrcode.min.js"></script>
     <script src="js/upi-qr.js"></script>
@@ -453,13 +453,25 @@
         }
     </style>
     <style>
-        /* Invoice printing: only the invoice sheet prints (body.printing-invoice is set by printInvoice()) */
+        /* Invoice printing (body.printing-invoice is set by printInvoice()).
+           FIX 2026-12-03: purana visibility:hidden wala tareeka Android Chrome
+           me blank print deta tha (sirf logo header + khaali pages) — fixed
+           overlay + scroll container print me sahi paginate nahi hota.
+           Ab display:none se sab kuch chhupakar modal ko normal document
+           flow me laate hain, taaki sheet pages par naturally bahe. */
+        .pdf-only, .print-only { display: none; }
+        body.generating-pdf .pdf-only { display: block !important; }
+        .upi-link-line { word-break: break-all; font-size: 11px; color: var(--gray); margin-top: 10px; text-align: center; }
+        .paid-stamp { display: none; margin-top: 14px; padding: 10px; text-align: center; font-weight: 700; font-size: 16px; color: #2E7D32; border: 2px solid #2E7D32; border-radius: 8px; }
+        .clear-summary { font-size: 15px; background: #FFF7E6; border: 1px solid #FFE0A3; border-radius: 8px; padding: 12px; margin-bottom: 12px; line-height: 1.5; }
+        .clear-summary b { font-size: 18px; color: #C62828; }
         @media print {
-            body.printing-invoice * { visibility: hidden; }
-            body.printing-invoice #invoiceModal, body.printing-invoice #invoiceModal * { visibility: visible; }
-            body.printing-invoice #invoiceModal { position: absolute; inset: 0; background: #fff; padding: 0; overflow: visible; display: block; }
-            body.printing-invoice .invoice-actions, body.printing-invoice .invoice-pay-btn { display: none; }
-            body.printing-invoice .invoice-sheet { box-shadow: none; max-width: 100%; margin: 0; }
+            body.printing-invoice > *:not(#invoiceModal) { display: none !important; }
+            body.printing-invoice #invoiceModal { display: block !important; position: static !important; background: #fff !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+            body.printing-invoice #invoiceSheet { box-shadow: none !important; max-width: 100% !important; margin: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+            body.printing-invoice .invoice-actions, body.printing-invoice .invoice-pay-btn { display: none !important; }
+            body.printing-invoice .print-only { display: block !important; }
+            body.printing-invoice * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
     </style>
 </head>
@@ -493,6 +505,10 @@
         <span>🚪</span>
         <span class="nav-label">लॉगआउट</span>
     </div>
+    <div class="nav-item" data-page="collect">
+        <span>💰</span>
+        <span class="nav-label">Payment Lo</span>
+    </div>
 </div>
 
 <!-- Header -->
@@ -514,15 +530,15 @@
 <div class="stats-row">
     <div class="stat-card">
         <div class="label">कुल जोड़ा</div>
-        <div class="value" id="totalAdded">₹0</div>
+        <div class="value" id="totalAdded">…</div>
     </div>
     <div class="stat-card">
         <div class="label">कुल भुगतान</div>
-        <div class="value success" id="totalPaid">₹0</div>
+        <div class="value success" id="totalPaid">…</div>
     </div>
     <div class="stat-card">
         <div class="label">बकाया</div>
-        <div class="value danger" id="totalDue">₹0</div>
+        <div class="value danger" id="totalDue">…</div>
     </div>
 </div>
 
@@ -535,6 +551,10 @@
     <div class="action-btn" id="addPaymentBtn">
         <span>💰</span>
         <small>पेमेंट</small>
+    </div>
+    <div class="action-btn" id="clearDueBtn" style="display:none">
+        <span>✅</span>
+        <small>पूरा Clear</small>
     </div>
     <div class="action-btn" id="pdfBtn">
         <span>📄</span>
@@ -614,6 +634,32 @@
 </div>
 
 
+<!-- Poora Clear Bottom Sheet — pura bakaya ek payment entry se clear karein -->
+<div class="bottom-sheet" id="clearSheet">
+    <div class="sheet-overlay" id="clearSheetOverlay"></div>
+    <div class="sheet-content">
+        <div class="sheet-handle"></div>
+        <div class="sheet-body">
+            <h3>✅ पूरा बकाया clear करें</h3>
+            <div class="clear-summary" id="clearSummary"></div>
+            <div class="form-group">
+                <label>UTR / पेमेंट रेफरेंस (वैकल्पिक)</label>
+                <input type="text" id="clearUtr" class="form-control" placeholder="जैसे: 123456789012" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label>पेमेंट का तरीका</label>
+                <div class="segmented-control">
+                    <button class="segment active" data-method="UPI" type="button">📱 UPI</button>
+                    <button class="segment" data-method="Cash" type="button">💵 Cash</button>
+                </div>
+            </div>
+            <div class="sheet-msg" id="clearMsg"></div>
+            <button class="btn-primary" id="clearConfirmBtn">✅ हाँ, पूरा clear करें</button>
+            <button class="btn btn-ghost" id="clearCancelBtn" style="width:100%; margin-top:8px;">रद्द करें</button>
+        </div>
+    </div>
+</div>
+
 <!-- Invoice / Statement modal — proper invoice template with Download / Share / Print -->
 <div class="invoice-modal" id="invoiceModal">
     <div class="invoice-sheet" id="invoiceSheet">
@@ -629,9 +675,11 @@
             <img id="invoiceQrImg" src="" alt="Payment QR" crossorigin="anonymous">
             <div class="qr-caption" id="invoiceQrCaption">Scan karke payment karein</div>
             <div class="qr-note">UPI QR — OK Mart</div>
-            <a id="invoicePayBtn" class="btn btn-primary invoice-pay-btn" data-html2canvas-ignore="true" style="display:none">📱 UPI app me pay karein</a>
+            <div class="qr-payee">Pay to: <b>Rajput Juliben Rakshsingh</b> (OK Mart)</div>
+            <a id="invoicePayBtn" class="btn btn-primary invoice-pay-btn" style="display:none">📱 UPI app me pay karein</a>
+            <div class="upi-link-line pdf-only print-only" id="invoiceUpiLink">UPI se pay karein: <span id="invoiceUpiLinkText"></span></div>
         </div>
-        </div>
+        <div class="paid-stamp" id="invoicePaidStamp">✅ PAID — पूरा बकाया clear हो गया</div>
         <div class="invoice-foot">यह एक कंप्यूटर जनरेटेड स्टेटमेंट है। हस्ताक्षर की आवश्यकता नहीं है।<br>OK Mart Khata System — धन्यवाद!</div>
     </div>
     <div class="invoice-actions">
@@ -645,7 +693,7 @@
 <script type="module">
     // Firebase Imports
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
-    import { collection, getDocs, getDoc, addDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { collection, getDocs, getDoc, addDoc, updateDoc, doc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
     import { auth, db } from './js/firebase.js';
     
 
@@ -673,9 +721,8 @@
             return;
         }
         
-        await loadCustomerData();
-        await loadTransactions();
-        await loadPaymentQr();
+        // Teenon load ek saath (ek ke baad ek wait karne se page ~10s leta tha)
+        await Promise.all([loadCustomerData(), loadTransactions(), loadPaymentQr()]);
     });
     
     // Load Customer Data
@@ -717,7 +764,8 @@
 
     async function loadTransactions() {
         try {
-            const ledgerRef = collection(db, 'ledger');
+            // Sirf is customer ki entries padhein (poora ledger scan karne se page slow hota tha)
+            const ledgerRef = query(collection(db, 'ledger'), where('customerId', '==', customerId));
             const snapshot = await getDocs(ledgerRef);
             
             const matchedTransactions = [];
@@ -752,6 +800,7 @@
             
             allTransactions = matchedTransactions;
             renderTransactions();
+            updateClearButton();
             
             document.getElementById('transactionCount').innerText = allTransactions.length + ' लेनदेन';
             
@@ -830,6 +879,19 @@
     function hideSheetMsg() {
         const el = document.getElementById('sheetMsg');
         if (el) el.className = 'sheet-msg';
+    }
+
+    // Ledger se nikla asli bakaya (stored totalDue se drift ho sakta hai)
+    function ledgerDue() {
+        let due = 0;
+        allTransactions.forEach(t => { due += (t.type === 'credit' ? t.amount : -t.amount); });
+        return due;
+    }
+    // "Poora Clear" button sirf tab dikhe jab bakaya > 0 ho
+    function updateClearButton() {
+        const btn = document.getElementById('clearDueBtn');
+        if (!btn) return;
+        btn.style.display = ledgerDue() > 0 ? '' : 'none';
     }
 
     // Add Entry (Credit or Payment)
@@ -1106,6 +1168,9 @@
             if (typeof buildUpiPayLink === 'function') {
                 payBtn.href = buildUpiPayLink(balance, 'OK Mart Khata');
                 payBtn.style.display = '';
+                payBtn.textContent = '📱 UPI app me pay karein — ₹' + balance.toLocaleString();
+                // PDF/print me dikhne wala UPI link (screen par chhupa rehta hai)
+                document.getElementById('invoiceUpiLinkText').textContent = buildUpiPayLink(balance, 'OK Mart Khata');
             } else {
                 payBtn.style.display = 'none';
             }
@@ -1116,10 +1181,16 @@
             qrImg.src = paymentQrUrl;
             qrCaption.textContent = 'Scan karke payment karein';
             payBtn.style.display = 'none';
+            if (typeof buildUpiPayLink === 'function') {
+                document.getElementById('invoiceUpiLinkText').textContent = buildUpiPayLink(0, 'OK Mart Khata');
+            }
         } else {
             qrBlock.style.display = 'none';
             payBtn.style.display = 'none';
         }
+        // PAID stamp: bakaya 0 ho aur koi len-den ho to invoice par stamp dikhe
+        const stamp = document.getElementById('invoicePaidStamp');
+        if (stamp) stamp.style.display = (balance <= 0 && rows.length > 0) ? 'block' : 'none';
     }
     function openInvoice() {
         buildInvoice();
@@ -1128,14 +1199,74 @@
     function closeInvoice() {
         document.getElementById('invoiceModal').classList.remove('open');
     }
-    function downloadInvoice() {
+    // PDF me asli clickable UPI link (jsPDF annotation) — html2pdf sheet ko
+    // image bana deta hai, isliye button khud tappable nahi hota. Annotation
+    // button ke upar lagta hai, taaki PDF me button dabate hi UPI app khule.
+    // Button ki position sheet ke clone se naapi jati hai (190mm chauda —
+    // wahi width html2pdf render ke liye use karta hai), taaki phone par
+    // bhi sahi jagah par aaye, chahe screen par sheet 640px se chhoti dikhe.
+    function addUpiLinkAnnotation(pdf) {
+        try {
+            const btn = document.getElementById('invoicePayBtn');
+            const sheet = document.getElementById('invoiceSheet');
+            if (!btn || !sheet || !pdf || typeof pdf.link !== 'function') return false;
+            if (window.getComputedStyle(btn).display === 'none') return false;
+            const upiLink = btn.getAttribute('href') || '';
+            if (upiLink.indexOf('upi://pay?') !== 0) return false;
+            const measure = document.createElement('div');
+            measure.style.cssText = 'position:fixed;left:0;top:0;width:190mm;visibility:hidden;pointer-events:none;';
+            const clone = sheet.cloneNode(true);
+            measure.appendChild(clone);
+            document.body.appendChild(measure);
+            const s = clone.getBoundingClientRect();
+            const b = clone.querySelector('#invoicePayBtn').getBoundingClientRect();
+            document.body.removeChild(measure);
+            if (!s.width || !b.width || !b.height) return false;
+            const m = 10; // mm — invoicePdfOptions() ka margin
+            const pageW = pdf.internal.pageSize.getWidth();
+            const pageH = pdf.internal.pageSize.getHeight();
+            const mmPerPx = (pageW - 2 * m) / s.width;
+            const usableH = pageH - 2 * m;
+            const topMm = (b.top - s.top) * mmPerPx;
+            const pageCount = pdf.internal.getNumberOfPages();
+            const pageIdx = Math.max(0, Math.min(Math.floor(topMm / usableH), pageCount - 1));
+            const pad = 2; // mm — link ko button se thoda bada rakhein
+            let x = m + (b.left - s.left) * mmPerPx - pad;
+            let y = m + (topMm - pageIdx * usableH) - pad;
+            let w = b.width * mmPerPx + pad * 2;
+            let h = b.height * mmPerPx + pad * 2;
+            x = Math.max(m, x); y = Math.max(m, y);
+            w = Math.min(w, pageW - m - x); h = Math.min(h, pageH - m - y);
+            if (w <= 0 || h <= 0) return false;
+            pdf.setPage(pageIdx + 1);
+            pdf.link(x, y, w, h, { url: upiLink });
+            return true;
+        } catch (e) {
+            console.error('UPI link annotation failed:', e);
+            return false;
+        }
+    }
+    async function downloadInvoice() {
         if (typeof html2pdf === 'undefined') { alert('PDF लाइब्रेरी लोड नहीं हुई — इंटरनेट चेक करें और फिर से कोशिश करें।'); return; }
-        html2pdf().set(invoicePdfOptions()).from(document.getElementById('invoiceSheet')).save();
+        // PDF bante waqt UPI link wali line dikhayein (screen par chhupi rehti hai)
+        document.body.classList.add('generating-pdf');
+        try {
+            const pdf = await html2pdf().set(invoicePdfOptions()).from(document.getElementById('invoiceSheet')).toPdf().get('pdf');
+            addUpiLinkAnnotation(pdf); // fail bhi ho to PDF phir bhi save hoga
+            pdf.save(invoiceFileName());
+        } catch (err) {
+            console.error('PDF failed:', err);
+            alert('PDF nahi ban paya — dobara try karein');
+        } finally {
+            document.body.classList.remove('generating-pdf');
+        }
     }
     async function shareInvoice() {
         if (typeof html2pdf === 'undefined') { alert('PDF लाइब्रेरी लोड नहीं हुई — इंटरनेट चेक करें।'); return; }
+        document.body.classList.add('generating-pdf');
         try {
             const pdf = await html2pdf().set(invoicePdfOptions()).from(document.getElementById('invoiceSheet')).toPdf().get('pdf');
+            addUpiLinkAnnotation(pdf); // PDF me button par asli clickable UPI link
             const blob = pdf.output('blob');
             const file = new File([blob], invoiceFileName(), { type: 'application/pdf' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1150,6 +1281,8 @@
         } catch (err) {
             console.error('Share failed:', err);
             alert('शेयर नहीं हो पाया — Download PDF से सेव करके शेयर करें।');
+        } finally {
+            document.body.classList.remove('generating-pdf');
         }
     }
     function printInvoice() {
@@ -1192,6 +1325,65 @@
         }
     }
     
+    // ---- Poora Clear: pura bakaya ek payment entry se clear karein ----
+    function clearSelectedMethod() {
+        return document.querySelector('#clearSheet .segment.active')?.dataset.method || 'UPI';
+    }
+    function openClearSheet() {
+        const due = ledgerDue();
+        if (due <= 0) return;
+        document.getElementById('clearSummary').innerHTML =
+            '<div>' + escapeHtml(customerData?.name || 'ग्राहक') + '</div>' +
+            '<div>बकाया: <b>₹' + due.toLocaleString() + '</b> — पूरा clear kar dun?</div>' +
+            '<div style="font-size:13px;color:var(--gray)">Ye ek payment entry ban jayegi, pura itihas rahega — sirf bakaya ₹0 hoga.</div>';
+        document.getElementById('clearUtr').value = '';
+        document.getElementById('clearMsg').className = 'sheet-msg';
+        document.getElementById('clearMsg').textContent = '';
+        document.getElementById('clearConfirmBtn').disabled = false;
+        document.getElementById('clearSheet').classList.add('open');
+    }
+    function closeClearSheet() {
+        document.getElementById('clearSheet').classList.remove('open');
+    }
+    function showClearMsg(text, ok) {
+        const el = document.getElementById('clearMsg');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'sheet-msg show ' + (ok ? 'success' : 'error');
+    }
+    async function confirmClearDue() {
+        const due = ledgerDue();
+        if (due <= 0) { closeClearSheet(); return; }
+        const btn = document.getElementById('clearConfirmBtn');
+        btn.disabled = true; // double-tap guard: ek hi entry bane
+        const utr = (document.getElementById('clearUtr').value || '').trim();
+        const method = clearSelectedMethod();
+        let note = 'पूरा भुगतान — खाता clear (' + method + ')';
+        if (utr) note += ' — UTR: ' + utr;
+        const ok = await addEntry('payment', due, note);
+        if (!ok) {
+            showClearMsg('❌ सेव नहीं हुआ — dobara try karein', false);
+            btn.disabled = false;
+            return;
+        }
+        // Reconcile: stored totals ko ledger ke sums se milayein (drift fix)
+        try {
+            let ta = 0, tp = 0;
+            allTransactions.forEach(t => { if (t.type === 'credit') ta += t.amount; else tp += t.amount; });
+            const td = ta - tp;
+            await updateDoc(doc(db, 'customers', customerId), {
+                totalAdded: ta, totalPaid: tp, totalDue: td, lastPaymentDate: new Date()
+            });
+            customerData.totalAdded = ta; customerData.totalPaid = tp; customerData.totalDue = td;
+            document.getElementById('totalAdded').innerHTML = '₹' + ta.toLocaleString();
+            document.getElementById('totalPaid').innerHTML = '₹' + tp.toLocaleString();
+            document.getElementById('totalDue').innerHTML = '₹' + td.toLocaleString();
+        } catch (e) { console.error('Reconcile failed:', e); }
+        updateClearButton();
+        showClearMsg('✓ पूरा बकाया clear — शेष ₹0', true);
+        setTimeout(closeClearSheet, 900);
+    }
+
     // Apply Date Filter
     function applyDateFilter() {
         startDate = document.getElementById('startDate').value;
@@ -1220,6 +1412,20 @@
     document.getElementById('invoiceDownloadBtn')?.addEventListener('click', downloadInvoice);
     document.getElementById('invoiceShareBtn')?.addEventListener('click', shareInvoice);
     document.getElementById('invoicePrintBtn')?.addEventListener('click', printInvoice);
+    document.getElementById('clearDueBtn')?.addEventListener('click', openClearSheet);
+    document.getElementById('clearConfirmBtn')?.addEventListener('click', confirmClearDue);
+    document.getElementById('clearCancelBtn')?.addEventListener('click', closeClearSheet);
+    document.getElementById('clearSheetOverlay')?.addEventListener('click', closeClearSheet);
+    document.querySelectorAll('#clearSheet .segment').forEach(seg => {
+        seg.addEventListener('click', () => {
+            document.querySelectorAll('#clearSheet .segment').forEach(s => s.classList.remove('active'));
+            seg.classList.add('active');
+        });
+    });
+    // Esc se invoice / sheets band karein
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeInvoice(); closeSheet(); closeClearSheet(); }
+    });
     document.getElementById('invoiceModal')?.addEventListener('click', (e) => { if (e.target.id === 'invoiceModal') closeInvoice(); });
     document.getElementById('downloadStatementBtn')?.addEventListener('click', generatePDF);
     document.getElementById('saveEntryBtn')?.addEventListener('click', saveEntryFromSheet);
@@ -1249,6 +1455,7 @@
             if (page === 'dashboard') location.href = 'index.html';
             if (page === 'customers') location.href = 'customers.html';
             if (page === 'reports') location.href = 'reports.html';
+            if (page === 'collect') location.href = 'collect-payment.html';
         });
     });
     

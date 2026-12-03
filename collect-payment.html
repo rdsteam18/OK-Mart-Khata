@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Payment Lo - OK Mart Khata</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/khata.css">
+    <script src="js/qrcode.min.js"></script>
+    <script src="js/upi-qr.js"></script>
+    <style>
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-gray);
+            padding-bottom: 70px;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: #121212;
+        }
+        body.dark-mode .collect-box,
+        body.dark-mode .mobile-bottom-nav,
+        body.dark-mode input {
+            background: #1e1e1e;
+            color: #fff;
+        }
+        body.dark-mode .collect-hint,
+        body.dark-mode .upi-apps-line,
+        body.dark-mode .collect-link {
+            color: #aaa;
+        }
+
+        /* Bottom Navigation */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--light);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 16px 16px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--gray);
+            min-width: 44px;
+            cursor: pointer;
+        }
+        .nav-item.active {
+            color: var(--primary);
+        }
+        .nav-label {
+            font-size: 10px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--light);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        body.dark-mode .header {
+            background: #1e1e1e;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            min-width: 44px;
+        }
+        .header h1 {
+            font-size: 18px;
+        }
+        .dark-mode-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            min-width: 44px;
+        }
+
+        /* Collect payment */
+        .collect-box {
+            background: var(--light);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            margin: 16px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+        .collect-box h2 {
+            font-size: 17px;
+            margin-bottom: 6px;
+        }
+        .collect-hint {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .collect-box .form-control {
+            text-align: left;
+            margin-bottom: 10px;
+        }
+        .amount-wrap {
+            position: relative;
+        }
+        .amount-wrap .rupee {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .amount-wrap .form-control {
+            padding-left: 36px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .collect-error {
+            display: none;
+            background: #FDECEA;
+            color: #C62828;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        body.dark-mode .collect-error {
+            background: #3d1a17;
+        }
+        .collect-amount {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 6px 0 2px;
+        }
+        .collect-amount-label {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+        #collectQrBox {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0 4px;
+            min-height: 180px;
+        }
+        #collectQrBox img, #collectQrBox canvas {
+            width: 200px !important;
+            height: 200px !important;
+        }
+        #collectStaticQr {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            display: none;
+            margin: 8px auto 4px;
+        }
+        .collect-payee {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .upi-apps-line {
+            font-size: 13px;
+            color: var(--gray);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        .collect-qr-note {
+            font-size: 13px;
+            color: var(--gray);
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+        .collect-pay-btn {
+            display: block;
+            margin-top: 14px;
+            text-decoration: none;
+        }
+        .collect-link {
+            font-size: 11px;
+            color: var(--gray);
+            word-break: break-all;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+        .collect-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .collect-actions .btn {
+            flex: 1 1 30%;
+            min-width: 100px;
+        }
+        .collect-msg {
+            display: none;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2E7D32;
+        }
+        .collect-footnote {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 16px;
+            line-height: 1.6;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Bottom Navigation -->
+<div class="mobile-bottom-nav">
+    <div class="nav-item" data-page="dashboard">
+        <span>🏠</span>
+        <span class="nav-label">डैशबोर्ड</span>
+    </div>
+    <div class="nav-item" data-page="customers">
+        <span>👥</span>
+        <span class="nav-label">ग्राहक</span>
+    </div>
+    <div class="nav-item" data-page="add">
+        <span>➕</span>
+        <span class="nav-label">एड</span>
+    </div>
+    <div class="nav-item" data-page="reports">
+        <span>📊</span>
+        <span class="nav-label">रिपोर्ट</span>
+    </div>
+    <div class="nav-item active" data-page="collect">
+        <span>💰</span>
+        <span class="nav-label">Payment Lo</span>
+    </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+    <button class="back-btn" id="backBtn">←</button>
+    <h1>💰 Payment Lo</h1>
+    <button class="dark-mode-btn" id="darkModeBtn">🌙</button>
+</div>
+
+<div class="container">
+    <!-- Amount form -->
+    <div class="collect-box">
+        <h2>Payment Lo</h2>
+        <div class="collect-hint">Customer ne kuch liya aur online payment kar raha hai? Exact amount daalein — usi amount ka QR banega, customer scan karke seedha pay kar dega.</div>
+        <div class="collect-error" id="collectError"></div>
+        <div class="amount-wrap">
+            <span class="rupee">₹</span>
+            <input type="number" id="amountInput" class="form-control" placeholder="Amount — jaise 250" min="1" step="1" inputmode="numeric" required>
+        </div>
+        <input type="text" id="noteInput" class="form-control" placeholder="Kis se / Note (optional) — jaise Rahul" maxlength="50">
+        <button class="btn btn-primary btn-block" id="generateBtn">📷 QR Banao</button>
+    </div>
+
+    <!-- Generated QR result -->
+    <div class="collect-box" id="collectResult" style="display:none">
+        <div class="collect-amount" id="collectAmount"></div>
+        <div class="collect-amount-label">Payment amount</div>
+        <div id="collectQrBox"></div>
+        <img id="collectStaticQr" src="assets/images/okmart-payment-qr.jpg" alt="OK Mart UPI QR">
+        <div class="collect-payee">Pay to: Rajput Juliben Rakshsingh (OK Mart)</div>
+        <div class="upi-apps-line">Paytm, BHIM, GPay, PhonePe — kisi bhi UPI app se scan karein</div>
+        <div class="collect-qr-note" id="collectQrNote"></div>
+        <a class="btn btn-primary btn-block collect-pay-btn" id="collectPayBtn" href="#">📱 UPI app me pay karein</a>
+        <div class="collect-link" id="collectPayLink"></div>
+        <div class="collect-actions">
+            <button class="btn btn-secondary" id="copyLinkBtn">🔗 Link Copy Karo</button>
+            <button class="btn btn-secondary" id="whatsappBtn">💬 WhatsApp pe Bhejo</button>
+            <button class="btn btn-ghost" id="resetBtn">🔄 Naya QR</button>
+        </div>
+        <div class="collect-msg" id="collectMsg"></div>
+        <div class="collect-footnote">⚠️ Ye page sirf QR dikhata hai — khata me entry apne aap nahi hogi. Payment milne ke baad customer ke khate me payment add karein.</div>
+    </div>
+</div>
+
+<script type="module">
+    // Firebase Imports — auth guard only. This page reads/writes NO Firestore
+    // data by design: it only shows a QR for the amount Devdhar types.
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { auth } from './js/firebase.js';
+
+    let currentPayLink = '';
+    let currentAmount = 0;
+    let currentNote = '';
+
+    // Check Login
+    onAuthStateChanged(auth, (user) => {
+        if (!user) {
+            window.location.href = 'login.html';
+        }
+    });
+
+    // Dark Mode (stored preference, same as other pages)
+    const darkModeBtn = document.getElementById('darkModeBtn');
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+        darkModeBtn.innerText = '☀️';
+    }
+    darkModeBtn?.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDark);
+        darkModeBtn.innerText = isDark ? '☀️' : '🌙';
+    });
+
+    // Back
+    document.getElementById('backBtn')?.addEventListener('click', () => window.location.href = 'index.html');
+
+    // Navigation (same if-chain pattern as the other pages)
+    document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.addEventListener('click', () => {
+            const page = nav.dataset.page;
+            if (page === 'dashboard') location.href = 'index.html';
+            if (page === 'customers') location.href = 'customers.html';
+            if (page === 'add') location.href = 'index.html';
+            if (page === 'reports') location.href = 'reports.html';
+        });
+    });
+
+    function showCollectMsg(text) {
+        const el = document.getElementById('collectMsg');
+        el.textContent = text;
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    // Generate the exact-amount QR
+    function generateQr() {
+        const raw = document.getElementById('amountInput').value;
+        const amount = Math.round(Number(raw) || 0);
+        const note = (document.getElementById('noteInput').value || '').trim().slice(0, 50) || 'OK Mart Khata';
+        const err = document.getElementById('collectError');
+
+        if (!amount || amount <= 0) {
+            err.textContent = 'Sahi amount daalein (₹1 ya zyada)';
+            err.style.display = 'block';
+            document.getElementById('collectResult').style.display = 'none';
+            return;
+        }
+        err.style.display = 'none';
+
+        currentAmount = amount;
+        currentNote = note;
+        currentPayLink = upiPayPageUrl(amount, note);
+
+        document.getElementById('collectAmount').textContent = '₹' + amount.toLocaleString('en-IN');
+        document.getElementById('collectResult').style.display = 'block';
+
+        const qrBox = document.getElementById('collectQrBox');
+        const staticQr = document.getElementById('collectStaticQr');
+        const payBtn = document.getElementById('collectPayBtn');
+        payBtn.href = buildUpiPayLink(amount, note);
+        payBtn.textContent = '📱 UPI app me pay karein — ₹' + amount.toLocaleString('en-IN');
+        document.getElementById('collectPayLink').textContent = currentPayLink;
+
+        const ok = renderUpiQr(qrBox, amount, note);
+        if (ok) {
+            qrBox.style.display = 'flex';
+            staticQr.style.display = 'none';
+            document.getElementById('collectQrNote').textContent = 'QR scan karein — amount khud bhara hua aayega, type karne ki zaroorat nahi.';
+        } else {
+            // QR library failed to load — static QR + pay button still work.
+            qrBox.style.display = 'none';
+            staticQr.style.display = 'block';
+            document.getElementById('collectQrNote').textContent = 'QR load nahi hua — upar wale button se UPI app kholein, amount bhara hua aayega. Ya neeche wali QR image scan karein (amount khud bharna hoga).';
+        }
+
+        document.getElementById('collectResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Copy the pay-page link (clipboard API + old-browser fallback)
+    async function copyPayLink() {
+        if (!currentPayLink) return;
+        try {
+            await navigator.clipboard.writeText(currentPayLink);
+            showCollectMsg('✅ Link copy ho gaya');
+        } catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = currentPayLink;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showCollectMsg('✅ Link copy ho gaya');
+            } catch (e2) {
+                showCollectMsg('❌ Copy nahi ho paya — neeche wali link manually copy karein');
+            }
+            document.body.removeChild(ta);
+        }
+    }
+
+    // WhatsApp share — no phone number prefilled, so he picks the contact
+    function shareWhatsApp() {
+        if (!currentPayLink) return;
+        let msg = 'OK Mart — ₹' + currentAmount.toLocaleString('en-IN') + ' ka payment karein: ' + currentPayLink;
+        if (currentNote && currentNote !== 'OK Mart Khata') msg += ' (' + currentNote + ')';
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    // Reset for a new amount
+    function resetCollect() {
+        document.getElementById('amountInput').value = '';
+        document.getElementById('noteInput').value = '';
+        document.getElementById('collectQrBox').innerHTML = '';
+        document.getElementById('collectResult').style.display = 'none';
+        document.getElementById('collectError').style.display = 'none';
+        document.getElementById('collectMsg').style.display = 'none';
+        currentPayLink = '';
+        currentAmount = 0;
+        currentNote = '';
+        document.getElementById('amountInput').focus();
+    }
+
+    document.getElementById('generateBtn')?.addEventListener('click', generateQr);
+    document.getElementById('amountInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') generateQr();
+    });
+    document.getElementById('copyLinkBtn')?.addEventListener('click', copyPayLink);
+    document.getElementById('whatsappBtn')?.addEventListener('click', shareWhatsApp);
+    document.getElementById('resetBtn')?.addEventListener('click', resetCollect);
+</script>
+<script>
+// Service worker registration (2026-11-13): offline cache for the khata PWA
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('service-worker.js').catch(function(e) {
+            console.warn('Service worker registration failed:', e);
+        });
+    });
+}
+</script>
+</body>
+</html>

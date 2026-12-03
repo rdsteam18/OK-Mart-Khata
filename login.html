@@ -337,13 +337,15 @@
             }
         }
         
-        // Show error message
+        // Show error message — rukta hai (auto-hide nahi: 3 second me gayab
+        // hone ki wajah se failed login "kuch hua hi nahi" lagta tha).
+        // Naya submit ya successful login par hide hota hai (neeche dekhein).
         function showError(message) {
             errorText.innerText = message;
             errorMessageDiv.style.display = 'block';
-            setTimeout(() => {
-                errorMessageDiv.style.display = 'none';
-            }, 4000);
+        }
+        function hideError() {
+            errorMessageDiv.style.display = 'none';
         }
         
         // Show loading state
@@ -369,12 +371,13 @@
         // Login form submit
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            hideError();
             
             const email = emailInput.value.trim();
             const password = passwordInput.value;
             
             if (!email || !password) {
-                showError('Please enter email and password');
+                showError('Email aur password dono bharein');
                 return;
             }
             
@@ -397,25 +400,27 @@
             } catch (error) {
                 console.error("Login error:", error);
                 
-                // Handle specific error codes
+                // Handle specific error codes — seedhi Hinglish, raw Firebase
+                // text ("Firebase: Error (auth/...)") kabhi na dikhe
                 switch (error.code) {
                     case 'auth/invalid-email':
-                        showError('❌ Invalid email format');
+                        showError('❌ Email sahi format me likhein');
                         break;
                     case 'auth/user-disabled':
-                        showError('❌ This account has been disabled');
+                        showError('❌ Ye account band kar diya gaya hai — admin se sampark karein');
                         break;
                     case 'auth/user-not-found':
-                        showError('❌ No account found with this email. Please contact admin.');
+                        showError('❌ Is email se koi account nahi hai');
                         break;
                     case 'auth/wrong-password':
-                        showError('❌ Wrong password. Please try again');
+                    case 'auth/invalid-credential':
+                        showError('❌ Galat email ya password — dobara check karein');
                         break;
                     case 'auth/too-many-requests':
-                        showError('⚠️ Too many failed attempts. Try again later');
+                        showError('⚠️ Bahut baar galat try hua — kuch der baad try karein');
                         break;
                     default:
-                        showError('❌ Login failed: ' + error.message);
+                        showError('❌ Login nahi ho paya — dobara try karein');
                 }
             } finally {
                 setLoading(false);

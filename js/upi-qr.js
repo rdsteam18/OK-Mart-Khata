@@ -3,8 +3,11 @@
 // upi://pay?pa=8530986425@upi&pn=RAJPUT%20JULIBEN%20RAKSHSINGH
 // A dynamic QR carries the amount in the UPI link itself, so scanning it
 // opens the payer's UPI app with the exact amount already filled in.
+// UPI account Devdhar ki mummy ka hai (Rajput Juliben Rakshsingh) —
+// store OK Mart hai, paise unke account me jate hain. Isliye pn me
+// unka naam aata hai, store ka nahi.
 var OKMART_UPI_ID = '8530986425@upi';
-var OKMART_UPI_NAME = 'OKmart';
+var OKMART_UPI_NAME = 'Rajput Juliben Rakshsingh';
 // Public pay page (GitHub Pages) — used in WhatsApp reminders. The page shows
 // the amount QR + a tap-to-pay button, so the customer pays the exact due.
 var OKMART_PAY_PAGE = 'https://rdsteam18.github.io/OK-Mart-Khata/pay-qr.html';

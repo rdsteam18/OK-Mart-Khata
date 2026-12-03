@@ -661,9 +661,13 @@ body.dark-mode .send-result-row { background: #1e1e1e; }
 .invoice-qr .qr-caption { font-size: 13px; font-weight: 700; margin-top: 6px; }
 .invoice-qr .invoice-pay-btn { margin-top: 12px; text-decoration: none; }
 .invoice-qr .qr-note { font-size: 11px; color: var(--gray); }
+.invoice-qr .qr-payee { font-size: 12px; font-weight: 600; margin-top: 6px; }
 .invoice-foot { margin-top: 14px; font-size: 11px; color: var(--gray); text-align: center; border-top: 1px dashed var(--border); padding-top: 10px; }
 .invoice-actions {
-    position: sticky; bottom: 0; max-width: 640px; margin: 12px auto 0;
+    /* FIX 2026-12-03: pehle ye modal ke BAHAR tha (extra </div> ki wajah se),
+       isliye band karne par bhi dikhta tha aur bottom nav ke peeche dab kar
+       click nahi hota tha. Ab modal ke andar normal flow me hai. */
+    position: static; max-width: 640px; margin: 12px auto 0;
     display: flex; gap: 8px; flex-wrap: wrap;
 }
 .invoice-actions .btn { flex: 1 1 30%; min-width: 100px; }

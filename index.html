@@ -428,6 +428,10 @@
             <span>📲</span>
             <span>बल्क रिमाइंडर</span>
         </div>
+        <div class="sidebar-item" data-page="collect">
+            <span>💰</span>
+            <span>Payment Lo</span>
+        </div>
         <div class="sidebar-item" data-page="loyalty">
             <span>⭐</span>
             <span>लॉयल्टी पॉइंट्स</span>
@@ -480,6 +484,10 @@
             <span>⚙️</span>
             <span class="nav-label">सेटिंग्स</span>
         </div>
+        <div class="nav-item" data-page="collect">
+            <span>💰</span>
+            <span class="nav-label">Payment Lo</span>
+        </div>
     </div>
 
     <div class="container">
@@ -513,6 +521,10 @@
                     <span>📲</span>
                     <small>बल्क रिमाइंडर</small>
                 </div>
+                <div class="quick-access-item" data-page="collect">
+                    <span>💰</span>
+                    <small>Payment Lo</small>
+                </div>
                 <div class="quick-access-item" data-page="loyalty">
                     <span>⭐</span>
                     <small>पॉइंट्स</small>
@@ -534,28 +546,28 @@
                 <div class="stat-icon">💰</div>
                 <div class="stat-info">
                     <span class="stat-label">कुल बकाया</span>
-                    <span class="stat-value" id="totalDue">₹0</span>
+                    <span class="stat-value" id="totalDue">…</span>
                 </div>
             </div>
             <div class="stat-card" data-page="reports">
                 <div class="stat-icon">📅</div>
                 <div class="stat-info">
                     <span class="stat-label">आज की कलेक्शन</span>
-                    <span class="stat-value" id="todayCollection">₹0</span>
+                    <span class="stat-value" id="todayCollection">…</span>
                 </div>
             </div>
             <div class="stat-card" data-page="expenses">
                 <div class="stat-icon">✅</div>
                 <div class="stat-info">
                     <span class="stat-label">कुल भुगतान</span>
-                    <span class="stat-value" id="totalPaid">₹0</span>
+                    <span class="stat-value" id="totalPaid">…</span>
                 </div>
             </div>
             <div class="stat-card" data-page="customers">
                 <div class="stat-icon">👥</div>
                 <div class="stat-info">
                     <span class="stat-label">कुल ग्राहक</span>
-                    <span class="stat-value" id="totalCustomers">0</span>
+                    <span class="stat-value" id="totalCustomers">…</span>
                 </div>
             </div>
         </div>
@@ -639,8 +651,11 @@
     // Load All Data
     async function loadData() {
         try {
-            // Load customers
-            const customersSnap = await getDocs(collection(db, 'customers'));
+            // Load customers + ledger ek saath (ek ke baad ek wait karne se dashboard slow khulta tha)
+            const [customersSnap, ledgerSnap] = await Promise.all([
+                getDocs(collection(db, 'customers')),
+                getDocs(collection(db, 'ledger'))
+            ]);
             allCustomers = [];
             customersSnap.forEach(doc => {
                 const data = doc.data();
@@ -654,8 +669,7 @@
                 });
             });
             
-            // Load ledger
-            const ledgerSnap = await getDocs(collection(db, 'ledger'));
+            // Load ledger (upar Promise.all me customers ke saath load ho gaya)
             allLedger = [];
             ledgerSnap.forEach(doc => {
                 const data = doc.data();
@@ -790,6 +804,7 @@
         'reports': 'reports.html',
         'profit-loss': 'profit-loss.html',
         'bulk-reminder': 'bulk-reminder.html',
+        'collect': 'collect-payment.html',
         'loyalty': 'loyalty-points.html',
         'settings': 'settings.html',
     };
