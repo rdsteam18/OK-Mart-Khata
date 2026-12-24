@@ -56,21 +56,24 @@ export function hasBalanceMismatch(savedDue, transactions) {
     return paise !== Math.round(due * 100);
 }
 
-// Current bill starts after the most recent *fully* settled balance, keeping
-// the last settled cycle visible as a receipt until a new transaction arrives.
-// Never discard a negative opening balance (advance payment).
+// Current bills contain only entries after the latest fully settled balance.
+// A zero balance means there is no current bill; history remains available
+// explicitly. Never discard an advance payment or guess the order of ties.
 export function selectBillTransactions(transactions, scope = 'current') {
     const rows = [...transactions].sort((a, b) => a.date - b.date);
-    if (scope === 'all' || rows.length < 2) return rows;
+    if (scope === 'all') return rows;
     let balancePaise = 0;
     let start = 0;
     for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
         const amount = displayAmount(row.amount);
         if (amount === null || amount < 0 || !['credit', 'payment'].includes(row.type)) return rows;
-        if (i > 0 && +rows[i - 1].date === +row.date) return rows;
+        if (!Number.isFinite(+row.date)) return rows;
         balancePaise += Math.round(amount * 100) * (row.type === 'credit' ? 1 : -1);
-        if (balancePaise === 0 && i < rows.length - 1) start = i + 1;
+        // Only close a cycle at the end of a timestamp group. The order of
+        // entries sharing a timestamp is unknown, but their group total is not.
+        const endOfGroup = i === rows.length - 1 || +rows[i + 1].date !== +row.date;
+        if (balancePaise === 0 && endOfGroup) start = i + 1;
     }
     return rows.slice(start);
 }
