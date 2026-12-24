@@ -1,0 +1,33 @@
+/* A non-blocking release notification; never covers the bottom navigation. */
+.app-update-banner {
+    position: fixed;
+    z-index: 1200;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    width: min(360px, calc(100% - 24px));
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #a7d9b8;
+    border-radius: 14px;
+    background: #f0fff5;
+    color: #153d26;
+    box-shadow: 0 6px 24px #0003;
+    font: 14px/1.5 system-ui, sans-serif;
+}
+.app-update-banner[hidden] { display: none !important; }
+.app-update-banner strong { display: block; font-size: 16px; }
+.app-update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.app-update-actions button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #006d37;
+    border-radius: 8px;
+    background: #006d37;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.app-update-actions button:last-child { color: #006d37; background: #fff; }
+.app-update-actions button:disabled { opacity: .65; cursor: wait; }
+.app-update-actions button:focus-visible { outline: 3px solid #bf7100; outline-offset: 2px; }

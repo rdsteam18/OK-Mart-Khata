@@ -6,6 +6,7 @@
     <title>रिपोर्ट्स - OK Mart Khata</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/khata.css">
+    <link rel="stylesheet" href="app-update.css">
     <style>
 
         
@@ -834,15 +835,6 @@
         darkBtn.innerHTML = isDark ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     });
 </script>
-<script>
-// Service worker registration (2026-11-13): offline cache for the khata PWA
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-        navigator.serviceWorker.register('service-worker.js').catch(function(e) {
-            console.warn('Service worker registration failed:', e);
-        });
-    });
-}
-</script>
+<script defer src="app-update.js"></script>
 </body>
 </html>

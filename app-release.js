@@ -1,0 +1,1 @@
+self.OK_MART_RELEASE = "f9824c1db3f5ecd0e479";

@@ -77,7 +77,7 @@ Log in with an admin account created in Firebase Auth (project
 
 ## Deploy
 
-Deploy the repo root as a static site — no build command needed. Examples:
+Deploy the repo root as a static site after generating the release fingerprint. Examples:
 
 - **GitHub Pages:** Settings → Pages → deploy from the `main` branch.
 - **Netlify:** drag the folder in, or connect the repo (no build command,
@@ -145,3 +145,16 @@ the shop's live database. The PDF / invoice selector defaults to the current
 billing cycle; selecting full history keeps previous paid transactions visible.
 A fully settled account has no current invoice entries and shows zero due;
 choose full history for previous receipts. No ledger records are deleted.
+
+
+### App updates
+
+Netlify builds run `node build-release.mjs`, creating a content fingerprint
+from the complete app shell. The service worker downloads the new release
+before it becomes available. The app checks on startup, foreground, reconnect
+and every minute while visible. Existing screens do not reload automatically.
+Tap **अभी अपडेट करें** to activate the new release, clear outdated app caches
+and reload the same page. Unsaved form edits require confirmation. All
+customer and Firebase data stay untouched. For other static hosts run the
+release command before publishing. Run `node tests/app-update-browser.cjs`
+to test an actual two-version service-worker upgrade using synthetic data.

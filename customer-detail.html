@@ -6,6 +6,7 @@
     <title>ग्राहक खाता - OK Mart Khata</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/khata.css">
+    <link rel="stylesheet" href="app-update.css">
     <!-- html2pdf.js: real PDF download / share for the invoice (bundled locally 2026-12-03 — CDN slow/blocked hone par bhi PDF kaam kare) -->
     <!-- PDF library is loaded only when a PDF is requested. -->
     <!-- qrcodejs + UPI helpers: dynamic-amount QR on the invoice (CDN + js/upi-qr.js) -->
@@ -1614,15 +1615,6 @@
     // FAB Navigation
     document.getElementById('fabNavBtn')?.addEventListener('click', () => openEntrySheet('credit'));
 </script>
-<script>
-// Service worker registration (2026-11-13): offline cache for the khata PWA
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-        navigator.serviceWorker.register('service-worker.js').catch(function(e) {
-            console.warn('Service worker registration failed:', e);
-        });
-    });
-}
-</script>
+<script defer src="app-update.js"></script>
 </body>
 </html>
