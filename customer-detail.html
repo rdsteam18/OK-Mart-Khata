@@ -691,7 +691,7 @@
         <div class="invoice-totals" id="invoiceTotals"></div>
         <div class="invoice-qr" id="invoiceQr" style="display:none">
             <div id="invoiceQrDynamic"></div>
-            <img id="invoiceQrImg" src="" alt="Payment QR" crossorigin="anonymous">
+            <img id="invoiceQrImg" alt="Payment QR" crossorigin="anonymous" hidden>
             <div class="qr-caption" id="invoiceQrCaption">Scan karke payment karein</div>
             <div class="qr-note">UPI QR — OK Mart</div>
             <div class="qr-note">Paytm, BHIM, GPay, PhonePe — kisi bhi UPI app se scan karein</div>
@@ -1269,6 +1269,8 @@
         const qrCaption = document.getElementById('invoiceQrCaption');
         const payBtn = document.getElementById('invoicePayBtn');
         qrBlock.style.display = 'block';
+        qrImg.hidden = true;
+        qrImg.removeAttribute('src');
         document.getElementById('invoiceUpiLinkText').textContent = '';
         document.getElementById('invoiceUpiLink').hidden = true;
         if (balance > 0 && typeof renderUpiQr === 'function' && renderUpiQr(qrDyn, balance, 'OK Mart Khata')) {
@@ -1288,6 +1290,7 @@
         } else if (balance > 0 && paymentQrUrl) {
             qrDyn.innerHTML = '';
             qrImg.onerror = function () { qrBlock.style.display = 'none'; };
+            qrImg.hidden = false;
             qrImg.style.display = '';
             qrImg.src = paymentQrUrl;
             qrCaption.textContent = 'Scan karke payment karein';
