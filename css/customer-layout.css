@@ -1,0 +1,62 @@
+/* Customer screens: natural page scrolling and readable layouts at narrow widths. */
+.customer-list-page, .customer-detail-page {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+}
+.customer-list-page .ok-brandbar, .customer-detail-page .ok-brandbar { position: relative; margin-bottom: 0; }
+.customer-list-page .customer-info, .customer-detail-page .transaction-info { min-width: 0; }
+.customer-list-page .customer-card { gap: 12px; align-items: flex-start; }
+.customer-list-page .customer-name, .customer-list-page .customer-phone,
+.customer-list-page .customer-secondary, .customer-detail-page .customer-name,
+.customer-detail-page .customer-address, .customer-detail-page .customer-phone,
+.customer-detail-page .transaction-note, .customer-detail-page .voucher-number,
+.customer-detail-page .customer-profile-fields dd { overflow-wrap: anywhere; }
+.customer-list-page .customer-meta { flex-wrap: wrap; gap: 6px 12px; }
+.customer-list-page .customer-secondary { display: grid; gap: 3px; font-size: 12px; color: #52635a; margin: 6px 0; }
+.customer-list-page .customer-due { min-width: 0; max-width: 45%; overflow-wrap: anywhere; flex-shrink: 0; }
+.customer-list-page .action-buttons button { min-width: 44px; min-height: 44px; }
+.customer-list-page .search-bar input { min-width: 0; }
+.customer-list-page .stats-row, .customer-detail-page .stats-row { gap: 8px; }
+.customer-list-page .stat-badge, .customer-detail-page .stat-card { min-width: 0; overflow-wrap: anywhere; }
+.customer-detail-page .customer-profile-fields {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.customer-detail-page .customer-profile-fields dt { font-size: 12px; color: #52635a; }
+.customer-detail-page .customer-profile-fields dd { margin: 2px 0 0; font-weight: 600; font-size: 14px; }
+.customer-detail-page .quick-actions {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible;
+}
+.customer-detail-page .quick-actions .action-btn { min-width: 0; min-height: 52px; }
+.customer-detail-page .action-btn small { font-size: 12px; }
+.customer-detail-page .filter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.customer-detail-page .date-input { width: 100%; min-width: 0; }
+.customer-detail-page .transaction-list { max-height: none; overflow: visible; }
+.customer-detail-page .transaction-item { gap: 12px; align-items: flex-start; }
+.customer-detail-page .transaction-amount { flex: 0 0 auto; max-width: 45%; overflow-wrap: anywhere; text-align: right; }
+.customer-detail-page .transaction-date, .customer-detail-page .transaction-note { font-size: 12px; }
+.customer-detail-page .voucher-number { font-size: 11px; }
+.customer-feedback { padding: 10px; margin-top: 10px; border-radius: 8px; border: 1px solid #b45309; font-size: 13px; color: #92400e; background: #fffbeb; }
+.customer-detail-page .invoice-scope { display: grid; gap: 6px; margin: 0 12px 12px; padding: 12px; background: var(--light); border-radius: var(--radius-md); }
+.customer-detail-page .invoice-scope select { min-width: 0; }
+.customer-detail-page .invoice-scope small { color: #52635a; }
+body.dark-mode .customer-secondary, body.dark-mode .customer-profile-fields dt,
+body.dark-mode .invoice-scope small { color: #c5d5cc; }
+body.dark-mode.customer-detail-page .invoice-scope, body.dark-mode.customer-detail-page .quick-actions .action-btn,
+body.dark-mode.customer-detail-page input, body.dark-mode.customer-detail-page select { background: #1e1e1e; color: #fff; }
+.customer-list-page :focus-visible, .customer-detail-page :focus-visible { outline: 3px solid #e59b23; outline-offset: 2px; }
+@media (min-width: 768px) {
+    .customer-list-page .header, .customer-list-page .search-section, .customer-list-page .stats-row,
+    .customer-list-page .customer-list, .customer-detail-page .header,
+    .customer-detail-page .customer-info, .customer-detail-page .stats-row,
+    .customer-detail-page .quick-actions, .customer-detail-page .invoice-scope,
+    .customer-detail-page .filter-bar, .customer-detail-page .ledger-section {
+        max-width: 1100px; margin-left: auto; margin-right: auto; width: calc(100% - 32px);
+    }
+    .customer-list-page .customer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .customer-detail-page .customer-profile-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .customer-detail-page .quick-actions { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .customer-detail-page .filter-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .customer-detail-page .stat-card .value { font-size: 24px; }
+}
+
+body.generating-pdf #invoiceUpiLink[hidden], body.printing-invoice #invoiceUpiLink[hidden] { display: none !important; }
