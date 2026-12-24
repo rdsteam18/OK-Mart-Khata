@@ -384,8 +384,9 @@
             color: var(--gray);
         }
     </style>
+    <link rel="stylesheet" href="css/customer-layout.css">
 </head>
-<body>
+<body class="customer-list-page">
 <!-- Shared brand bar — OK Mart Khata (admin) -->
 <div class="ok-brandbar">
     <img src="assets/images/okmart-logo.png" alt="OK Mart" class="brand-logo" onerror="this.onerror=null;this.src='https://blogger.googleusercontent.com/img/a/AVvXsEjfBhFUQu97TtoyBqkTmnXHAX0wwrVBZTDnD5NXtYp0ZLrcZsEwqzFAnrAVyGNd0lA7V_fptO0i2d0OjZROR4_44XeVBUCynuddGzAZohimGJkrrZjw1ZWoqOh0aJdUPDROPqOW0Ir5cIL5q0e4mPC5Q-sFAPUDE1xZAKYk6IrrLjZgFZgHAr8FfZSR=rw'">
@@ -431,7 +432,7 @@
 <!-- Search & Filter -->
 <div class="search-section">
     <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="नाम या फोन नंबर से खोजें..." autocomplete="off">
+        <input type="text" id="searchInput" aria-label="ग्राहक खोजें" placeholder="नाम या फोन नंबर से खोजें..." autocomplete="off">
     </div>
     <div class="filter-row" id="filterRow">
         <button class="filter-btn active" data-filter="all">सभी</button>
@@ -458,7 +459,7 @@
 </div>
 
 <!-- Customer List -->
-<div class="customer-list" id="customerList">
+<div class="customer-list" id="customerList" aria-live="polite">
     <div class="loading">लोड हो रहा है...</div>
 </div>
 
@@ -502,8 +503,9 @@
 <script type="module">
     // Firebase Imports
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
-    import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
     import { auth, db } from './js/firebase.js';
+    import { compareCustomers, customerDateLabel, tagLabel, displayAmount, balanceStatus } from './js/customer-display.js';
     
 
     
@@ -523,26 +525,26 @@
     // Load Customers from Firestore
     async function loadCustomers() {
         try {
-            const q = query(collection(db, 'customers'), orderBy('createdAt', 'desc'));
-            const snapshot = await getDocs(q);
+            // Ordering by a Firestore field excludes legacy records where it is missing.
+            const snapshot = await getDocs(collection(db, 'customers'));
             allCustomers = [];
             snapshot.forEach(doc => {
                 const data = doc.data();
                 // Calculate status
                 let status = 'paid';
-                const due = data.totalDue || 0;
-                const added = data.totalAdded || 0;
-                if (due === 0) status = 'paid';
+                const due = displayAmount(data.totalDue) ?? 0;
+                const added = displayAmount(data.totalAdded) ?? 0;
+                if (due <= 0) status = 'paid';
                 else if (due === added) status = 'due';
                 else status = 'partial';
                 
                 allCustomers.push({
                     id: doc.id,
-                    name: data.name || 'N/A',
-                    phone: data.phone || '',
+                    name: String(data.name || 'N/A'),
+                    phone: String(data.phone ?? ''),
                     address: data.address || '',
-                    totalAdded: data.totalAdded || 0,
-                    totalPaid: data.totalPaid || 0,
+                    totalAdded: added,
+                    totalPaid: displayAmount(data.totalPaid) ?? 0,
                     totalDue: due,
                     status: status,
                     tag: data.tag || 'normal',
@@ -550,6 +552,7 @@
                     lastPaymentDate: data.lastPaymentDate
                 });
             });
+            allCustomers.sort(compareCustomers);
             renderCustomers();
             updateStats();
         } catch (error) {
@@ -608,18 +611,23 @@
                             ${rankBadge}
                         </div>
                         <div class="customer-phone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> ${escapeHtml(customer.phone)}</div>
+                        <div class="customer-secondary">
+                            <span>पता: ${escapeHtml(customer.address || 'उपलब्ध नहीं')}</span>
+                            <span>टैग: ${escapeHtml(tagLabel(customer.tag))}</span>
+                            <span>आखिरी भुगतान: ${escapeHtml(customerDateLabel(customer.lastPaymentDate))}</span>
+                        </div>
                         <div class="customer-meta">
                             <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> ₹${customer.totalAdded.toLocaleString()}</span>
                             <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ₹${customer.totalPaid.toLocaleString()}</span>
                         </div>
                         <div class="action-buttons">
                             <button class="action-btn edit-btn" data-id="${escapeHtml(customer.id)}" data-name="${escapeHtml(customer.name)}" data-phone="${escapeHtml(customer.phone)}" data-address="${escapeHtml(customer.address)}" data-tag="${escapeHtml(customer.tag)}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
-                            <button class="action-btn" onclick="event.stopPropagation(); window.location.href='customer-detail.html?id=${customer.id}'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></button>
+                            <button class="action-btn" data-open-customer="true" aria-label="पूरा खाता देखें"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></button>
                         </div>
                     </div>
                     <div class="customer-due">
                         <div class="due-amount ${dueClass}">₹${customer.totalDue.toLocaleString()}</div>
-                        <div class="due-percent">${Math.round(percent)}%</div>
+                        <div class="due-percent">${escapeHtml(balanceStatus(customer.totalDue, customer.totalPaid))} · ${Math.round(percent)}%</div>
                     </div>
                 </div>
             `;
@@ -628,8 +636,8 @@
         // Add click handlers for cards
         document.querySelectorAll('.customer-card').forEach(card => {
             card.addEventListener('click', (e) => {
-                if (!e.target.classList.contains('action-btn') && !e.target.classList.contains('edit-btn')) {
-                    window.location.href = `customer-detail.html?id=${card.dataset.id}`;
+                if (!e.target.closest('.edit-btn')) {
+                    window.location.href = `customer-detail.html?id=${encodeURIComponent(card.dataset.id)}`;
                 }
             });
         });

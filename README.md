@@ -134,3 +134,13 @@ assets/images/
 - 2026-11-13 owner decision: **customer self-service removed** —
   `customer-view.html` and the `customer_pins` PIN system deleted; the app is
   admin-only.
+
+### Customer screen checks
+
+Run `node --test tests/customer-display.test.mjs` for the display and bill
+selection rules. In a test checkout, install Playwright and Chromium, then run
+`node tests/customer-browser.cjs` for 320px, 390px and desktop customer screens.
+The browser test uses a read-only synthetic Firebase fixture and never touches
+the shop's live database. The PDF / invoice selector defaults to the current
+billing cycle; selecting full history keeps previous paid transactions visible.
+A settled cycle is retained as a receipt until the next credit/payment.

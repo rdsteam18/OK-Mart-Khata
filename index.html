@@ -389,13 +389,32 @@
                 max-width: 1200px;
             }
         }
+        /* Mobile drawer: keep the desktop sidebar mounted, but off screen
+           and non-interactive until the menu button opens it. */
+        #menuToggle, .menu-close-btn { display: none; }
+        .menu-overlay { display: none; position: fixed; inset: 0; border: 0;
+            background: rgba(0,0,0,.5); z-index: 199; }
+        .menu-close-btn { margin-left: auto; border: 0; background: none;
+            color: inherit; font-size: 26px; width: 44px; height: 44px; cursor: pointer; }
+        @media (max-width: 767px) {
+            #menuToggle, .menu-close-btn { display: inline-flex; align-items: center; justify-content: center; }
+            .desktop-sidebar { display: block; width: min(300px, 88vw); transform: translateX(-110%);
+                visibility: hidden; transition: transform .2s ease, visibility .2s;
+                padding-bottom: env(safe-area-inset-bottom, 0px); }
+            .desktop-sidebar.is-open { transform: translateX(0); visibility: visible; }
+            .menu-overlay:not([hidden]) { display: block; }
+            body.menu-open { overflow: hidden; }
+        }
+        @media (prefers-reduced-motion: reduce) { .desktop-sidebar { transition: none; } }
     </style>
 </head>
 <body>
 
 <!-- Desktop Sidebar -->
-<div class="desktop-sidebar" id="sidebar">
+<button class="menu-overlay" id="menuOverlay" aria-label="मेनू बंद करें" hidden tabindex="-1"></button>
+<div class="desktop-sidebar" id="sidebar" aria-label="मुख्य मेनू">
     <div class="sidebar-header">
+        <button class="menu-close-btn" type="button" id="menuCloseBtn" aria-label="मेनू बंद करें">×</button>
         <img src="https://blogger.googleusercontent.com/img/a/AVvXsEjqUODVL4iyLalUMIzsfwPSpjOSA_8OEz7zn7WiCOxVySl8TqcLxulYNt7tBT9C85tto_EoafNkIMbgV1AMPkOJjkeZ52VLY5PR02z06GFwwFPb9WQBAun4WHcd3JB2Heky3Q2WdDGPy8DGZn7suo0_8RdY7Wd7i7wTMA4osYIiL6NZ1CbuPJHGzmeX" alt="Logo" class="sidebar-logo" id="sidebarLogo" onerror="this.src='https://blogger.googleusercontent.com/img/a/AVvXsEjqUODVL4iyLalUMIzsfwPSpjOSA_8OEz7zn7WiCOxVySl8TqcLxulYNt7tBT9C85tto_EoafNkIMbgV1AMPkOJjkeZ52VLY5PR02z06GFwwFPb9WQBAun4WHcd3JB2Heky3Q2WdDGPy8DGZn7suo0_8RdY7Wd7i7wTMA4osYIiL6NZ1CbuPJHGzmeX'">
         <div class="sidebar-store-name" id="sidebarStoreName">OK Mart</div>
     </div>
@@ -452,7 +471,7 @@
     <!-- Mobile Header -->
     <div class="header">
         <div class="logo-area">
-            <button class="icon-btn" id="menuToggle" style="display: none;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+            <button class="icon-btn" id="menuToggle" type="button" aria-label="मेनू खोलें" aria-controls="sidebar" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
             <img src="assets/images/okmart-logo.png" alt="OK Mart" class="logo" id="mobileLogo" onerror="this.onerror=null;this.src='https://blogger.googleusercontent.com/img/a/AVvXsEjfBhFUQu97TtoyBqkTmnXHAX0wwrVBZTDnD5NXtYp0ZLrcZsEwqzFAnrAVyGNd0lA7V_fptO0i2d0OjZROR4_44XeVBUCynuddGzAZohimGJkrrZjw1ZWoqOh0aJdUPDROPqOW0Ir5cIL5q0e4mPC5Q-sFAPUDE1xZAKYk6IrrLjZgFZgHAr8FfZSR=rw'">
             <span class="store-name" id="mobileStoreName">OK Mart</span>
         </div>
@@ -621,8 +640,7 @@
             window.location.href = 'login.html';
             return;
         }
-        await loadSettings();
-        await loadData();
+        await Promise.all([loadSettings(), loadData()]);
     });
     
     // Load Settings
@@ -849,13 +867,36 @@
     // Mobile Menu Toggle
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.getElementById('sidebar');
-    if (menuToggle && sidebar) {
-        menuToggle.style.display = 'block';
-        menuToggle.addEventListener('click', () => {
-            sidebar.style.left = sidebar.style.left === '0px' ? '-260px' : '0px';
+    const menuOverlay = document.getElementById('menuOverlay');
+    const menuClose = document.getElementById('menuCloseBtn');
+    const desktopView = window.matchMedia('(min-width: 768px)');
+    function setMenuOpen(open, restoreFocus = false) {
+        const showDrawer = !desktopView.matches && open;
+        sidebar.classList.toggle('is-open', showDrawer);
+        menuOverlay.hidden = !showDrawer;
+        menuToggle.setAttribute('aria-expanded', String(showDrawer));
+        sidebar.inert = !desktopView.matches && !showDrawer;
+        document.body.classList.toggle('menu-open', showDrawer);
+        if (showDrawer) menuClose.focus();
+        else if (restoreFocus && !desktopView.matches) menuToggle.focus();
+    }
+    if (menuToggle && sidebar && menuOverlay && menuClose) {
+        setMenuOpen(false);
+        menuToggle.addEventListener('click', () => setMenuOpen(!sidebar.classList.contains('is-open'), true));
+        menuClose.addEventListener('click', () => setMenuOpen(false, true));
+        menuOverlay.addEventListener('click', () => setMenuOpen(false, true));
+        desktopView.addEventListener('change', () => setMenuOpen(false));
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebar.classList.contains('is-open')) setMenuOpen(false, true);
         });
-        sidebar.style.left = '-260px';
-        sidebar.style.transition = 'left 0.3s';
+        sidebar.querySelectorAll('.sidebar-item').forEach(item => {
+            item.setAttribute('role', 'button');
+            item.tabIndex = 0;
+            item.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); item.click(); }
+            });
+            if (item.dataset.page === 'dashboard') item.addEventListener('click', () => setMenuOpen(false, true));
+        });
     }
     
     // Active sidebar item highlight
