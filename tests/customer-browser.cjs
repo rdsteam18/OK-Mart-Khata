@@ -37,6 +37,16 @@ const browser=await chromium.launch({args:['--no-sandbox']});
 try{
  for (const width of [320,390,1366]){
   const ctx=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
+  await ctx.addInitScript(() => {
+    window.addEventListener('unhandledrejection', event => {
+      const reason = event.reason;
+      console.error('UNHANDLED REJECTION', JSON.stringify({
+        type: reason?.type, message: reason?.message, stack: reason?.stack,
+        tag: reason?.target?.tagName,
+        source: String(reason?.target?.getAttribute?.('src') ?? '').slice(0, 100)
+      }));
+    });
+  });
   await ctx.route('**/*',async r=>{
     const url=r.request().url();
     if(url.endsWith('/js/firebase.js'))return r.fulfill({contentType:'text/javascript',body:'export const auth={},db={};'});
@@ -45,7 +55,7 @@ try{
     if(url.startsWith(base))return r.continue();
     return r.abort();
   });
-  const page=await ctx.newPage(); const errors=[]; page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.message);});
+  const page=await ctx.newPage(); const errors=[]; page.on('console',m=>{if(m.text().startsWith('UNHANDLED REJECTION'))console.error(m.text());}); page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.message);});
   await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
   await page.locator('#sidebarLogo').evaluate(image=>image.decode());
   await page.locator('#menuToggle[data-menu-ready="true"]').waitFor({state:'attached'});
