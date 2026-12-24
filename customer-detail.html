@@ -143,6 +143,23 @@
             text-align: center;
             box-shadow: var(--shadow-sm);
         }
+        /* Keep the label above the amount, rather than splitting currency
+           into multiple lines on narrow phones. */
+        .customer-detail-page .stat-card {
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            min-width: 0;
+            padding: 12px 6px;
+        }
+        .customer-detail-page .stat-card .value {
+            width: 100%;
+            white-space: nowrap;
+            overflow-wrap: normal;
+            overflow-x: auto;
+            font-size: clamp(14px, 4.3vw, 18px);
+            font-variant-numeric: tabular-nums;
+        }
         .stat-card .label {
             font-size: 11px;
             color: var(--gray);
@@ -561,10 +578,10 @@
 <div class="invoice-scope">
     <label for="billScope">PDF / इनवॉइस में क्या दिखाएँ?</label>
     <select id="billScope" disabled>
-        <option value="current">मौजूदा बिल / आखिरी भुगतान का हिसाब</option>
+        <option value="current">मौजूदा बिल (सिर्फ नया हिसाब)</option>
         <option value="all">पूरा पुराना हिसाब</option>
     </select>
-    <small>पूरा चुकाया पिछला बिल मौजूदा बिल में नहीं दिखेगा। ग्राहक का पूरा रिकॉर्ड सुरक्षित रहेगा।</small>
+    <small>पूरा भुगतान होते ही मौजूदा बिल खाली होगा। पुराना रिकॉर्ड केवल पूरा हिसाब चुनने पर दिखेगा।</small>
 </div>
 
 <!-- Filter Bar -->
@@ -988,6 +1005,8 @@
             document.getElementById('totalDue').innerHTML = '₹' + newDue.toLocaleString();
             
             await loadTransactions();
+            // A new ledger entry starts a fresh export selection.
+            document.getElementById('billScope').value = 'current';
             return true;
             
         } catch (error) {
@@ -1067,7 +1086,11 @@
             if (endDate) filteredTransactions = filteredTransactions.filter(t => t.dateStr <= endDate);
         }
         
-        if (filteredTransactions.length === 0) {
+        if (scope === 'current' && hasBalanceMismatch(customerData?.totalDue, allTransactions)) {
+            alert('बकाया और ledger का हिसाब मेल नहीं खाता। पहले हिसाब जाँचें।');
+            return;
+        }
+        if (scope === 'all' && filteredTransactions.length === 0) {
             alert('कोई लेनदेन नहीं है इस तारीख रेंज में');
             return;
         }
@@ -1129,6 +1152,9 @@
         let totalCredit = 0;
         let totalPayment = 0;
         
+        if (filteredTransactions.length === 0) {
+            html += '<tr><td colspan="5" class="paid">कोई बकाया नहीं — ₹0</td></tr>';
+        }
         filteredTransactions.forEach(t => {
             if (t.type === 'credit') totalCredit += t.amount;
             else totalPayment += t.amount;
@@ -1221,7 +1247,7 @@
         let balance = 0, totalCredit = 0, totalPayment = 0;
         let body = `<table class="invoice-table"><thead><tr><th>दिनांक</th><th>विवरण</th><th class="num">उधार (₹)</th><th class="num">जमा (₹)</th><th class="num">शेष (₹)</th></tr></thead><tbody>`;
         if (rows.length === 0) {
-            body += `<tr><td colspan="5" style="text-align:center">कोई लेनदेन नहीं</td></tr>`;
+            body += `<tr><td colspan="5" style="text-align:center">${scope === 'current' ? 'कोई बकाया नहीं — ₹0' : 'कोई लेनदेन नहीं'}</td></tr>`;
         }
         rows.forEach(t => {
             const d = t.date.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1281,9 +1307,14 @@
         }
         // PAID stamp: bakaya 0 ho aur koi len-den ho to invoice par stamp dikhe
         const stamp = document.getElementById('invoicePaidStamp');
-        if (stamp) stamp.style.display = (balance <= 0 && rows.length > 0) ? 'block' : 'none';
+        if (stamp) stamp.style.display = (balance === 0 && allTransactions.length > 0) ? 'block' : 'none';
     }
     function openInvoice() {
+        if (document.getElementById('billScope').value === 'current' &&
+            hasBalanceMismatch(customerData?.totalDue, allTransactions)) {
+            alert('बकाया और ledger का हिसाब मेल नहीं खाता। पहले हिसाब जाँचें।');
+            return;
+        }
         buildInvoice();
         document.getElementById('invoiceModal').classList.add('open');
     }

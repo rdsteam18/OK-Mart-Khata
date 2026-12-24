@@ -143,4 +143,5 @@ selection rules. In a test checkout, install Playwright and Chromium, then run
 The browser test uses a read-only synthetic Firebase fixture and never touches
 the shop's live database. The PDF / invoice selector defaults to the current
 billing cycle; selecting full history keeps previous paid transactions visible.
-A settled cycle is retained as a receipt until the next credit/payment.
+A fully settled account has no current invoice entries and shows zero due;
+choose full history for previous receipts. No ledger records are deleted.
