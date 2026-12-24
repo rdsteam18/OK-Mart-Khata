@@ -24,7 +24,7 @@ const firestore=`
 const customers=${JSON.stringify(customers)}, ledger=${JSON.stringify(ledger)};
 const snap=(items)=>({forEach:callback=>items.forEach(x=>callback({id:x.id,data:()=>({...x})}))});
 export const collection=(db,name)=>({name}); export const doc=(db,name,id)=>({name,id});
-export const query=(ref)=>ref; export const where=()=>null; export const orderBy=()=>null;
+export const query=(ref)=>ref; export const where=()=>null; export const orderBy=()=>null; export const limit=()=>null;
 export const getDocs=async ref=>snap(ref.name==='customers'?customers:ledger);
 export const getDoc=async ref=>({exists:()=>true,data:()=>ref.name==='customers'?customers.find(x=>x.id===ref.id):{}});
 export const addDoc=async()=>{throw Error('Test database is read-only')};
@@ -45,9 +45,10 @@ try{
     if(url.startsWith(base))return r.continue();
     return r.abort();
   });
-  const page=await ctx.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  const page=await ctx.newPage(); const errors=[]; page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.message);});
   await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
   await page.locator('#sidebarLogo').evaluate(image=>image.decode());
+  await page.locator('#menuToggle[data-menu-ready="true"]').waitFor({state:'attached'});
   await page.locator('#sidebar').waitFor({state: width >= 768 ? 'visible' : 'hidden'});
   if(width < 768){
     await page.locator('#menuToggle').click();
