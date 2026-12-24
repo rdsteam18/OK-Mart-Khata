@@ -691,7 +691,7 @@
         <div class="invoice-totals" id="invoiceTotals"></div>
         <div class="invoice-qr" id="invoiceQr" style="display:none">
             <div id="invoiceQrDynamic"></div>
-            <img id="invoiceQrImg" alt="Payment QR" crossorigin="anonymous" hidden>
+            <img id="invoiceQrImg" src="assets/images/okmart-payment-qr.jpg" alt="Payment QR" crossorigin="anonymous" hidden>
             <div class="qr-caption" id="invoiceQrCaption">Scan karke payment karein</div>
             <div class="qr-note">UPI QR — OK Mart</div>
             <div class="qr-note">Paytm, BHIM, GPay, PhonePe — kisi bhi UPI app se scan karein</div>
@@ -1270,7 +1270,7 @@
         const payBtn = document.getElementById('invoicePayBtn');
         qrBlock.style.display = 'block';
         qrImg.hidden = true;
-        qrImg.removeAttribute('src');
+        qrImg.src = 'assets/images/okmart-payment-qr.jpg';
         document.getElementById('invoiceUpiLinkText').textContent = '';
         document.getElementById('invoiceUpiLink').hidden = true;
         if (balance > 0 && typeof renderUpiQr === 'function' && renderUpiQr(qrDyn, balance, 'OK Mart Khata')) {
