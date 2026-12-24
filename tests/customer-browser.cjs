@@ -74,11 +74,36 @@ try{
   assert.equal(await page.locator('#invoiceBody').getByText('Current bill').count(),1);
   assert.equal(await page.locator('#invoiceBody').getByText('Cleared old bill').count(),0);
   assert.match(await page.locator('#invoiceTotals').textContent(),/1,500/);
+  assert.equal(await page.locator('#invoiceQr').isVisible(),true);
+  assert.match(await page.locator('#invoicePayBtn').getAttribute('href'),/[?&]am=1500\.00(?:&|$)/);
+  if(width===390){
+    const downloading=page.waitForEvent('download',{timeout:30000});
+    await page.locator('#invoiceDownloadBtn').click();
+    const download=await downloading;
+    const pdf=fs.readFileSync(await download.path());
+    assert.equal(pdf.subarray(0,4).toString(),'%PDF');
+    assert.ok(pdf.length>10000,'invoice must contain rendered content');
+    assert.equal(await page.locator('#invoiceSheet .invoice-head img').evaluate(img=>img.complete&&img.naturalWidth>0&&img.src.startsWith('data:image/')),true);
+    console.log('PASS: invoice PDF downloads with embedded logo and dynamic QR');
+  }
   await page.locator('#invoiceCloseBtn').click();
   await page.locator('#billScope').selectOption('all');
   await page.locator('#invoiceBtn').click();
   assert.equal(await page.locator('#invoiceBody').getByText('Cleared old bill').count(),1);
   assert.equal(await page.locator('#invoiceBody').getByText('Cleared old payment').count(),1);
+  if(width===390){
+    await page.locator('#invoiceCloseBtn').click();
+    await page.locator('#billScope').selectOption('current');
+    const opening=page.waitForEvent('popup');
+    await page.locator('#pdfBtn').click();
+    const statement=await opening;
+    await statement.locator('img[alt="OK Mart logo"]').waitFor({state:'visible'});
+    assert.equal(await statement.getByText('Cleared old bill').count(),0);
+    assert.equal(await statement.getByText('Current bill').count(),1);
+    assert.equal(await statement.locator('img[alt="Payment QR"]').count(),1);
+    await statement.close();
+    console.log('PASS: printable statement contains local logo, current balance QR and only current bill');
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS: '+width+'px customer list, details, full ledger, current/all invoice');
   await ctx.close();
