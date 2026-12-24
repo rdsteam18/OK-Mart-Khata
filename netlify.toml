@@ -1,0 +1,13 @@
+[build]
+  command = "node build-release.mjs"
+  publish = "."
+
+[[headers]]
+  for = "/service-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/app-release.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
