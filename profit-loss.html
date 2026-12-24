@@ -353,32 +353,8 @@
 
 
 <!-- Bottom Navigation -->
-<div class="mobile-bottom-nav">
-    <div class="nav-item" data-page="dashboard">
-        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
-        <span class="nav-label">डैशबोर्ड</span>
-    </div>
-    <div class="nav-item" data-page="customers">
-        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-        <span class="nav-label">ग्राहक</span>
-    </div>
-    <div class="nav-item" data-page="add">
-        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
-        <span class="nav-label">एड</span>
-    </div>
-    <div class="nav-item active" data-page="reports">
-        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span>
-        <span class="nav-label">रिपोर्ट</span>
-    </div>
-    <div class="nav-item" data-page="loyalty">
-        <span><svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-        <span class="nav-label">पॉइंट्स</span>
-    </div>
-    <div class="nav-item" data-page="collect">
-        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>
-        <span class="nav-label">Payment Lo</span>
-    </div>
-</div>
+<nav class="mobile-bottom-nav khata-nav" aria-label="मुख्य नेविगेशन" data-current=""></nav>
+<script src="js/mobile-nav.js"></script>
 
 <!-- Header -->
 <div class="header">
@@ -872,20 +848,9 @@
     document.getElementById('backBtn')?.addEventListener('click', () => window.location.href = 'reports.html');
     
     // Navigation
-    document.querySelectorAll('.nav-item').forEach(nav => {
-        nav.addEventListener('click', () => {
-            const page = nav.dataset.page;
-            if (page === 'dashboard') location.href = 'index.html';
-            if (page === 'customers') location.href = 'customers.html';
-            if (page === 'add') location.href = 'index.html';
-            if (page === 'reports') location.href = 'reports.html';
-            if (page === 'collect') location.href = 'collect-payment.html';
-            if (page === 'loyalty') location.href = 'loyalty-points.html';
-        });
-    });
     
     // Logout
-    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+    document.getElementById('mobileLogoutBtn')?.addEventListener('click', async () => {
         await signOut(auth);
         window.location.href = 'login.html';
     });

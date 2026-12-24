@@ -25,15 +25,15 @@ const customers=${JSON.stringify(customers)}, ledger=${JSON.stringify(ledger)};
 const snap=(items)=>({forEach:callback=>items.forEach(x=>callback({id:x.id,data:()=>({...x})}))});
 export const collection=(db,name)=>({name}); export const doc=(db,name,id)=>({name,id});
 export const query=(ref)=>ref; export const where=()=>null; export const orderBy=()=>null; export const limit=()=>null;
-export const getDocs=async ref=>snap(ref.name==='customers'?customers:ledger);
+export const getDocs=async ref=>snap(ref.name==='customers'?customers:ref.name==='ledger'?ledger:[]);
 export const getDoc=async ref=>({exists:()=>true,data:()=>ref.name==='customers'?customers.find(x=>x.id===ref.id):{}});
 export const addDoc=async()=>{throw Error('Test database is read-only')};
-export const updateDoc=addDoc, deleteDoc=addDoc; export const serverTimestamp=()=>new Date();
+export const updateDoc=addDoc, deleteDoc=addDoc, setDoc=addDoc; export const serverTimestamp=()=>new Date();
 `;
 (async()=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({args:['--no-sandbox']});
+const browser=await chromium.launch({args:['--no-sandbox'], ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE} : {})});
 try{
  for (const width of [320,390,1366]){
   const ctx=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
@@ -57,6 +57,28 @@ try{
   });
   const page=await ctx.newPage(); const errors=[]; page.on('console',m=>{if(m.text().startsWith('UNHANDLED REJECTION'))console.error(m.text());}); page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.message);});
   await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+  const keys=['dashboard','customers','reports','add','collect','settings','logout'];
+  const nav=page.locator('.khata-nav');
+  async function checkNavigation(active) {
+    assert.deepEqual(await nav.locator('.nav-item').evaluateAll(items=>items.map(x=>x.dataset.navKey)),keys);
+    assert.equal(await nav.isVisible(),width<768);
+    assert.equal(await nav.locator('[aria-current="page"]').count(),active?1:0);
+    if(active) assert.equal(await nav.locator('[aria-current="page"]').getAttribute('data-nav-key'),active);
+    if(width<768){
+      const geometry=await nav.evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        const center=el.querySelector('[data-nav-key="add"]').getBoundingClientRect();
+        return {fixed:getComputedStyle(el).position==='fixed',bottom:rect.bottom<=innerHeight+1,
+          centered:Math.abs((center.left+center.right)/2-innerWidth/2)<1,
+          fits:[...el.children].every(x=>x.getBoundingClientRect().left>=-1 &&
+            x.getBoundingClientRect().right<=innerWidth+1 && x.scrollWidth<=x.clientWidth+1)};
+      });
+      assert.deepEqual(geometry,{fixed:true,bottom:true,centered:true,fits:true});
+    }
+  }
+  await checkNavigation('dashboard');
+  assert.equal(await page.locator('.quick-access').isVisible(),width>=768);
+
   await page.locator('#sidebarLogo').evaluate(image=>image.decode());
   await page.locator('#menuToggle[data-menu-ready="true"]').waitFor({state:'attached'});
   await page.locator('#sidebar').waitFor({state: width >= 768 ? 'visible' : 'hidden'});
@@ -70,12 +92,32 @@ try{
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#menuToggle').getAttribute('aria-expanded'),'false');
   } else assert.equal(await page.locator('#sidebar').isVisible(),true);
+  if(width<768){
+    // Navigate via visible tabs, not direct page loads, and preserve order across all pages.
+    for(const [key,file] of [['customers','customers.html'],['reports','reports.html'],
+      ['collect','collect-payment.html'],['settings','settings.html'],['dashboard','index.html']]){
+      await nav.locator('[data-nav-key="'+key+'"]').click();
+      await page.waitForURL(base+'/'+file);
+      await checkNavigation(key);
+    }
+    await nav.locator('[data-nav-key="add"]').click();
+    await page.locator('#customerSheet.open').waitFor();
+    assert.equal(new URL(page.url()).pathname,'/customers.html');
+    await checkNavigation('customers');
+    await page.locator('.sheet-overlay').click({position:{x:5,y:5}});
+    for(const file of ['bulk-reminder','expenses','group-khata','loyalty-points','profit-loss']){
+      await page.goto(base+'/'+file+'.html',{waitUntil:'domcontentloaded'});
+      await checkNavigation('');
+    }
+    console.log('PASS: '+width+'px stable nav, centered add, quick access hidden, tab navigation');
+  }
   await page.goto(base+'/customers.html',{waitUntil:'domcontentloaded'});
   await page.locator('.customer-card').first().waitFor();
   assert.equal(await page.locator('.customer-card').count(),2);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'list overflow '+width);
   await page.locator('.customer-card').first().click();
   await page.locator('#customerActions[aria-busy="false"]').waitFor();
+  await checkNavigation('customers');
   assert.equal(await page.locator('#custTag').textContent(),'VIP');
   assert.equal(await page.locator('.transaction-item').count(),3);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'detail overflow '+width);
