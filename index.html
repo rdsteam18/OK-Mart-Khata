@@ -617,6 +617,46 @@
 
 <div id="toastMessage" style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 30px; font-size: 13px; z-index: 300; opacity: 0; transition: opacity 0.3s; pointer-events: none;"></div>
 
+<script>
+(function () {
+    // Mobile Menu Toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const menuClose = document.getElementById('menuCloseBtn');
+    const desktopView = window.matchMedia('(min-width: 768px)');
+    function setMenuOpen(open, restoreFocus = false) {
+        const showDrawer = !desktopView.matches && open;
+        sidebar.classList.toggle('is-open', showDrawer);
+        menuOverlay.hidden = !showDrawer;
+        menuToggle.setAttribute('aria-expanded', String(showDrawer));
+        sidebar.inert = !desktopView.matches && !showDrawer;
+        document.body.classList.toggle('menu-open', showDrawer);
+        if (showDrawer) menuClose.focus();
+        else if (restoreFocus && !desktopView.matches) menuToggle.focus();
+    }
+    if (menuToggle && sidebar && menuOverlay && menuClose) {
+        setMenuOpen(false);
+        menuToggle.addEventListener('click', () => setMenuOpen(!sidebar.classList.contains('is-open'), true));
+        menuClose.addEventListener('click', () => setMenuOpen(false, true));
+        menuOverlay.addEventListener('click', () => setMenuOpen(false, true));
+        desktopView.addEventListener('change', () => setMenuOpen(false));
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebar.classList.contains('is-open')) setMenuOpen(false, true);
+        });
+        sidebar.querySelectorAll('.sidebar-item').forEach(item => {
+            item.setAttribute('role', 'button');
+            item.tabIndex = 0;
+            item.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); item.click(); }
+            });
+            if (item.dataset.page === 'dashboard') item.addEventListener('click', () => setMenuOpen(false, true));
+        });
+    }
+
+    menuToggle.dataset.menuReady = "true";
+})();
+</script>
 <script type="module">
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import { collection, getDocs, query, orderBy, limit, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
@@ -863,41 +903,6 @@
         localStorage.setItem('darkMode', isDark);
         darkBtn.innerHTML = isDark ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     });
-    
-    // Mobile Menu Toggle
-    const menuToggle = document.getElementById('menuToggle');
-    const sidebar = document.getElementById('sidebar');
-    const menuOverlay = document.getElementById('menuOverlay');
-    const menuClose = document.getElementById('menuCloseBtn');
-    const desktopView = window.matchMedia('(min-width: 768px)');
-    function setMenuOpen(open, restoreFocus = false) {
-        const showDrawer = !desktopView.matches && open;
-        sidebar.classList.toggle('is-open', showDrawer);
-        menuOverlay.hidden = !showDrawer;
-        menuToggle.setAttribute('aria-expanded', String(showDrawer));
-        sidebar.inert = !desktopView.matches && !showDrawer;
-        document.body.classList.toggle('menu-open', showDrawer);
-        if (showDrawer) menuClose.focus();
-        else if (restoreFocus && !desktopView.matches) menuToggle.focus();
-    }
-    if (menuToggle && sidebar && menuOverlay && menuClose) {
-        setMenuOpen(false);
-        menuToggle.addEventListener('click', () => setMenuOpen(!sidebar.classList.contains('is-open'), true));
-        menuClose.addEventListener('click', () => setMenuOpen(false, true));
-        menuOverlay.addEventListener('click', () => setMenuOpen(false, true));
-        desktopView.addEventListener('change', () => setMenuOpen(false));
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && sidebar.classList.contains('is-open')) setMenuOpen(false, true);
-        });
-        sidebar.querySelectorAll('.sidebar-item').forEach(item => {
-            item.setAttribute('role', 'button');
-            item.tabIndex = 0;
-            item.addEventListener('keydown', event => {
-                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); item.click(); }
-            });
-            if (item.dataset.page === 'dashboard') item.addEventListener('click', () => setMenuOpen(false, true));
-        });
-    }
     
     // Active sidebar item highlight
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
