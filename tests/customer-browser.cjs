@@ -40,13 +40,14 @@ try{
   await ctx.route('**/*',async r=>{
     const url=r.request().url();
     if(url.endsWith('/js/firebase.js'))return r.fulfill({contentType:'text/javascript',body:'export const auth={},db={};'});
-    if(url.includes('firebase-auth.js'))return r.fulfill({contentType:'text/javascript',body:"export function onAuthStateChanged(auth,callback){Promise.resolve().then(()=>callback({uid:'mock'}))};export async function signOut(){}"});
-    if(url.includes('firebase-firestore.js'))return r.fulfill({contentType:'text/javascript',body:firestore});
+    if(url.includes('firebase-auth.js'))return r.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:"export function onAuthStateChanged(auth,callback){Promise.resolve().then(()=>callback({uid:'mock'}))};export async function signOut(){}"});
+    if(url.includes('firebase-firestore.js'))return r.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:firestore});
     if(url.startsWith(base))return r.continue();
     return r.abort();
   });
   const page=await ctx.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/index.html');
+  await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.locator('#sidebarLogo').evaluate(image=>image.decode());
   await page.locator('#sidebar').waitFor({state: width >= 768 ? 'visible' : 'hidden'});
   if(width < 768){
     await page.locator('#menuToggle').click();
@@ -58,7 +59,7 @@ try{
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#menuToggle').getAttribute('aria-expanded'),'false');
   } else assert.equal(await page.locator('#sidebar').isVisible(),true);
-  await page.goto(base+'/customers.html');
+  await page.goto(base+'/customers.html',{waitUntil:'domcontentloaded'});
   await page.locator('.customer-card').first().waitFor();
   assert.equal(await page.locator('.customer-card').count(),2);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'list overflow '+width);
