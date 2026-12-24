@@ -41,9 +41,10 @@ test('₹2000 cleared then new ₹1500 only shows new bill', () => {
     assert.deepEqual(selectBillTransactions(rows), [rows[2]]);
     assert.deepEqual(selectBillTransactions(rows, 'all'), rows);
 });
-test('cleared current bill keeps payment receipt and older cleared cycle is hidden', () => {
+test('fully cleared account has an empty current bill, full history preserved', () => {
     const rows = [row('credit', 2000, 1), row('payment', 2000, 2), row('credit', 1500, 3), row('payment', 1500, 4)];
-    assert.deepEqual(selectBillTransactions(rows), rows.slice(2));
+    assert.deepEqual(selectBillTransactions(rows), []);
+    assert.deepEqual(selectBillTransactions(rows, 'all'), rows);
 });
 test('partial payments are retained', () => {
     const rows = [row('credit', 2000, 1), row('payment', 2000, 2), row('credit', 1500, 3), row('payment', 500, 4)];
@@ -53,9 +54,24 @@ test('advance balance is not silently discarded', () => {
     const rows = [row('credit', 2000, 1), row('payment', 2500, 2), row('credit', 1500, 3)];
     assert.deepEqual(selectBillTransactions(rows), rows);
 });
-test('ambiguous dates or invalid amounts preserve whole history', () => {
+test('same timestamp settlement is grouped and invalid amounts preserve history', () => {
     const rows = [row('credit', 2000, 1), row('payment', 2000, 1), row('credit', 1500, 3)];
-    assert.deepEqual(selectBillTransactions(rows), rows);
+    assert.deepEqual(selectBillTransactions(rows), [rows[2]]);
     const invalid = [row('credit', 2000, 1), row('payment', 2000, 2), row('credit', 'bad', 3)];
     assert.deepEqual(selectBillTransactions(invalid), invalid);
+});
+
+test('same timestamp with a new charge does not discard an unsettled group', () => {
+    const rows = [row('credit', 2000, 1), row('payment', 2000, 2), row('credit', 1500, 2)];
+    assert.deepEqual(selectBillTransactions(rows), rows);
+});
+test('same timestamp complete settlement clears every row from current invoices', () => {
+    const rows = [row('credit', 2000, 1), row('payment', 2000, 1)];
+    assert.deepEqual(selectBillTransactions(rows), []);
+    assert.deepEqual(selectBillTransactions(rows, 'all'), rows);
+});
+test('new cycle after two full settlements contains only the newest bill', () => {
+    const rows = [row('credit', 2000, 1), row('payment', 2000, 2),
+        row('credit', 1500, 3), row('payment', 1500, 4), row('credit', 250, 5)];
+    assert.deepEqual(selectBillTransactions(rows), [rows[4]]);
 });
